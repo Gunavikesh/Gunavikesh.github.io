@@ -1,0 +1,94 @@
+x-app: &app
+  build: .
+  init: true
+  restart: unless-stopped
+x-shared: &shared
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+  REDIS_URL: redis://redis:6379/0
+services:
+  auth:
+    <<: *app
+    command: uvicorn app.auth:api --host 0.0.0.0
+    environment:
+      <<: *shared
+      EMPLOYEE_PASSWORD: ${EMPLOYEE_PASSWORD:?Set EMPLOYEE_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+  bills:
+    <<: *app
+    command: uvicorn app.bills:api --host 0.0.0.0
+    environment: &bills-env
+      <<: *shared
+      DATABASE_URL: postgresql://app:${DB_PASSWORD:?Set DB_PASSWORD}@bill-db/bills
+    depends_on:
+      bill-db:
+        condition: service_healthy
+  notifications:
+    <<: *app
+    command: uvicorn app.notifications:api --host 0.0.0.0
+    environment: &notify-env
+      <<: *shared
+      DATABASE_URL: postgresql://app:${DB_PASSWORD:?Set DB_PASSWORD}@notify-db/notifications
+    depends_on:
+      notify-db:
+        condition: service_healthy
+  relay:
+    <<: *app
+    command: python -m app.events
+    environment:
+      <<: *bills-env
+      EVENT_MODE: relay
+    depends_on: [bills, redis]
+  worker:
+    <<: *app
+    command: python -m app.events
+    environment:
+      <<: *notify-env
+      EVENT_MODE: worker
+    depends_on: [notifications, redis]
+  gateway:
+    <<: *app
+    command: uvicorn app.gateway:api --host 0.0.0.0 --no-proxy-headers
+    environment:
+      <<: *shared
+      AUTH_URL: http://auth:8000
+      BILLS_URL: http://bills:8000
+      NOTIFY_URL: http://notifications:8000
+      WEB_ORIGINS: ${WEB_ORIGINS:-http://localhost:8080}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [auth, bills, notifications, redis]
+  bill-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bills
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    healthcheck: &db-health
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes: [bill-data:/var/lib/postgresql/data]
+  notify-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: notifications
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    healthcheck: *db-health
+    volumes: [notify-data:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --appendfsync always
+    volumes: [redis-data:/data]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes: ["./prometheus.yaml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  web:
+    image: nginx:alpine
+    volumes: ["./web:/usr/share/nginx/html:ro"]
+    ports: ["127.0.0.1:8080:80"]
+volumes:
+  bill-data:
+  notify-data:
+  redis-data:

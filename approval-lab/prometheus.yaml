@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: approval-lab
+    static_configs:
+      - targets: ["gateway:8000", "auth:8000", "bills:8000", "notifications:8000"]

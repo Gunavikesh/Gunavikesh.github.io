@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approval Lab</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><a href="./">Approval Lab</a><span id="mode">Browser demo</span></header>
+<main>
+  <section class="hero"><p class="eyebrow">BILL APPROVAL WORKSPACE</p><h1>Request a bill.<br>Track its decision.</h1><p>Submit expenses, review pending requests and follow the notification trail.</p></section>
+  <section class="panel connection" aria-label="Connection">
+    <label>Mode <select id="source"><option value="demo">Browser demo</option><option value="live">Live FastAPI</option></select></label>
+    <label id="persona">Demo role <select id="role"><option>employee</option><option>admin</option></select></label>
+    <form id="login" hidden>
+      <label>API gateway <input name="url" type="url" value="http://localhost:8000" required></label>
+      <label>Username <select name="user"><option>employee</option><option>admin</option></select></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Sign in</button>
+    </form>
+    <button id="refresh" class="secondary" type="button">Refresh</button>
+  </section>
+  <p id="message" role="status"></p>
+  <div class="grid">
+    <section class="panel"><h2>Requests</h2>
+      <form id="new-bill">
+        <label>Description <input name="title" maxlength="120" placeholder="e.g. Team travel" required></label>
+        <label>Amount (₹) <input name="amount" type="number" min="0.01" max="100000000" step="0.01" required></label>
+        <button>Submit request</button>
+      </form>
+      <ul id="bills" class="feed"></ul>
+    </section>
+    <section class="panel"><h2>Notifications</h2><ul id="inbox" class="feed"></ul></section>
+  </div>
+  <footer>FastAPI · PostgreSQL · Redis Streams · Prometheus</footer>
+</main>
+</body>
+</html>
