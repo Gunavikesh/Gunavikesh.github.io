@@ -668,11 +668,118 @@ Trapping rain water|Two pointers|2|Given nonnegative elevation heights of unit w
             right = max(right,h[j])
             total += right-h[j]
             j -= 1
-    return total`.split('\n@\n').map((block,id)=>{
+    return total
+@
+Armstrong number|Numbers|0|Return whether a nonnegative integer equals the sum of its digits raised to the number of digits.|armstrong(n)|(153)==True;(10)==False;(0)==True
+    digits = str(n)
+    return sum(int(d)**len(digits) for d in digits) == n
+@
+Run-length encoding|Strings|0|Return consecutive runs as (character, count) pairs. Keep nonadjacent runs separate.|runs(s)|("aaaba")==[("a",3),("b",1),("a",1)];("")==[];("z")==[("z",1)]
+    from itertools import groupby
+    return [(key,sum(1 for _ in group)) for key,group in groupby(s)]
+@
+Rotate an array|Arrays|0|Return a new list rotated right by k positions. Negative k rotates left.|rotate(xs,k)|([1,2,3],4)==[3,1,2];([],-1)==[];([1,2,3],-1)==[2,3,1]
+    if not xs:
+        return []
+    k %= len(xs)
+    return xs[-k:] + xs[:-k]
+@
+Maximum subarray|Kadane’s algorithm|1|Find the largest sum of a nonempty contiguous subarray. The input is nonempty.|maximum(xs)|([-2,1,-3,4,-1,2,1])==6;([-5,-1])==-1;([0])==0
+    best = current = xs[0]
+    for i in range(1,len(xs)):
+        current = max(xs[i],current+xs[i])
+        best = max(best,current)
+    return best
+@
+Three sum|Two pointers|1|Return unique sorted triplets summing to zero in lexicographic order. Preserve input.|three(nums)|([-1,0,1,2,-1,-4])==[[-1,-1,2],[-1,0,1]];([0,0,0,0])==[[0,0,0]];([])==[]
+    a = sorted(nums)
+    out = []
+    for i,x in enumerate(a):
+        if i and x == a[i-1]:
+            continue
+        l,r = i+1,len(a)-1
+        while l < r:
+            total = x+a[l]+a[r]
+            if total == 0:
+                out.append([x,a[l],a[r]])
+                l += 1
+                while l < r and a[l] == a[l-1]:
+                    l += 1
+            elif total < 0:
+                l += 1
+            else:
+                r -= 1
+    return out
+@
+Product except self|Prefix products|1|For every index return the product of all other entries without division. Handle zeros.|products(nums)|([1,2,3,4])==[24,12,8,6];([2,0,7])==[0,14,0];([0,0])==[0,0]
+    out = [1]*len(nums)
+    prefix = suffix = 1
+    for i,v in enumerate(nums):
+        out[i] = prefix
+        prefix *= v
+    for i in range(len(nums)-1,-1,-1):
+        out[i] *= suffix
+        suffix *= nums[i]
+    return out
+@
+Binary tree diameter|DFS|2|Nodes are (value,left,right) or None. Count edges on the longest path between any two nodes.|diameter(tree)|((1,(2,None,None),(3,None,None)))==2;(None)==0;((0,None,(1,None,None)))==1
+    best = 0
+    def depth(node):
+        nonlocal best
+        if node is None:
+            return 0
+        l,r = depth(node[1]),depth(node[2])
+        best = max(best,l+r)
+        return 1+max(l,r)
+    depth(tree)
+    return best
+@
+Word break|Dynamic programming|1|Can a string be segmented into dictionary words? Words may be reused.|segment(s,words)|("applepie",["apple","pie"])==True;("abc",["ab"])==False;("",[])==True
+    ok = [True]+[False]*len(s)
+    for end in range(1,len(s)+1):
+        ok[end] = any(w and len(w)<=end and ok[end-len(w)] and s.startswith(w,end-len(w)) for w in words)
+    return ok[-1]
+@
+Find redundant connections|Union-find|2|For undirected edges between integer nodes, return in input order the edges that connect already connected vertices.|redundant(edges)|([(1,2),(2,3),(3,1)])==[(3,1)];([])==[];([(4,4)])==[(4,4)]
+    parent = {}
+    def root(x):
+        parent.setdefault(x,x)
+        while x != parent[x]:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    result = []
+    for x,y in edges:
+        a,b = root(x),root(y)
+        if a == b:
+            result.append((x,y))
+        else:
+            parent[a] = b
+    return result
+@
+Minimum covering window|Sliding window|2|Return the first shortest substring covering every character of target with multiplicity. Return an empty string when impossible or target is empty.|window(s,target)|("ADOBECODEBANC","ABC")=="BANC";("a","aa")=="";("aaab","aab")=="aab";("a","")==""
+    from collections import Counter
+    if not target:
+        return ''
+    need = Counter(target)
+    missing,left = len(target),0
+    best = (0,len(s)+1)
+    for end,c in enumerate(s,1):
+        if need[c] > 0:
+            missing -= 1
+        need[c] -= 1
+        while missing == 0:
+            if end-left < best[1]-best[0]:
+                best = (left,end)
+            x = s[left]
+            need[x] += 1
+            missing += need[x] > 0
+            left += 1
+    return s[best[0]:best[1]] if best[1] <= len(s) else ''`.split('\n@\n').map((block,id)=>{
  const [title,...rest]=block.split('\n')
  const [name,tag,l,task,sig,tests]=title.split('|')
  const starter='def '+sig+':\n'
- return {id,d:id<60?id>>1:id-60,name,tag,l:+l,task,sig,starter:starter+'    pass',code:starter+rest.join('\n'),tests:tests.split(';').map(x=>'assert '+sig.split('(')[0]+x)}
+ return {id,d:id<60?id>>1:id<90?id-60:[0,1,5,5,5,5,7,8,7,5][id-90],name,tag,l:+l,task,sig,starter:starter+'    pass',code:starter+rest.join('\n'),tests:tests.split(';').map(x=>'assert '+sig.split('(')[0]+x)}
 })
 const sqlExercises = [
   ['customers(id)', 'orders(customer_id)', 'no_orders', [

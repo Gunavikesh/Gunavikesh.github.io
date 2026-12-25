@@ -60,22 +60,22 @@ const head=(s,side='')=>'<div class="between"><h2>'+s+'</h2>'+side+'</div>'
 const select=(id,values,selected)=>'<select id="'+id+'" aria-label="'+({filter:'Topic status',area:'Topic',level:'Difficulty',kind:'Filter',round:'Interview focus'}[id])+'">'+values.map(([v,l])=>'<option value="'+v+'" '+(String(v)===String(selected)?'selected':'')+'>'+l+'</option>').join('')+'</select>'
 const statrow=(k,a,n,total)=>'<div class="stat">'+icon(k,18)+a+'<b>'+n+' <span>/ '+total+'</span></b></div>'
 function home(){
- const next=days.findIndex((_,i)=>dc(i)<8),i=next<0?29:next,d=days[i],p=pct(qnum()+cnum(),240)
+ const next=days.findIndex((_,i)=>dc(i)<8),i=next<0?29:next,d=days[i],p=pct(qnum()+cnum(),280)
  let streak=0,b=state.dates[today()]?0:1
  while(state.dates[today(b+streak)])streak++
  const challenge=labs.find(l=>l.d===i&&!state.done['c'+l.id])||labs.find(l=>!state.done['c'+l.id])||labs[0]
  return '<div class="title between"><h1>Study dashboard</h1><div class="date"><span>'+icon('flame',18,true)+streak+' day streak</span><span>'+icon('plan',17)+new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+'</span></div></div><div class="dash">'+
  '<section class="hero"><div class="heroText"><div class="eyebrow">'+icon('target',18)+' '+(next<0?'Plan complete':'Today’s focus')+'<i></i>Day '+(i+1)+' of 30</div><h2>'+d.name+'</h2><p>'+d.desc+'</p><div class="line">'+link('day/'+i,icon('play',15,true)+(next<0?'Review session':dc(i)?'Resume session':'Start session'),'primary')+'<span>'+icon('clock',17)+'3 hours</span></div></div></section>'+
- wrap(head('Overall progress',icon('chart',21))+'<div class="progress"><div class="ring" style="--p:'+p+'%"><div><strong>'+p+'%</strong>Complete</div></div><div class="stats">'+statrow('plan','Study days',days.filter((_,i)=>dc(i)===8).length,30)+statrow('code','Problems',cnum(),90)+statrow('ask','Questions',qnum(),150)+'</div></div>','progressCard')+
+ wrap(head('Overall progress',icon('chart',21))+'<div class="progress"><div class="ring" style="--p:'+p+'%"><div><strong>'+p+'%</strong>Complete</div></div><div class="stats">'+statrow('plan','Study days',days.filter((_,i)=>dc(i)===8).length,30)+statrow('code','Problems',cnum(),100)+statrow('ask','Questions',qnum(),180)+'</div></div>','progressCard')+
  wrap(head('Topic roadmap',select('filter',[['all','All topics'],['active','In progress'],['new','Not started'],['done','Completed'],['saved','Saved']],filter))+'<div id="road">'+roadmap()+'</div>','roadmap')+
  '<aside>'+wrap(head('<span class="yellow">'+icon('bolt',20,true)+'</span> Coding challenge',badge(diff[challenge.l],challenge.l))+'<h3>'+challenge.name+'</h3><p>'+challenge.task+'</p><pre class="snippet"><span>def</span> '+esc(challenge.sig)+':</pre>'+link('lab/'+challenge.id,icon('code',18)+'Solve problem','secondary wide'),'challenge')+
  wrap(head('My workspace')+[['review','mark','Review list',Object.keys(state.flags).length],['notes','notes','My notes',Object.keys(state.notes).length],['mock','mock','Mock interviews',state.history.length]].map(([to,k,s,n])=>link(to,icon(k)+s+'<span>'+n+'</span>'+icon('next',16),'spaceRow')).join(''),'workspace')+'</aside></div>'
 }
 function roadmap(){
  return topics.map(([label,name],t)=>{
- const ds=topicDays(t),p=pct(ds.reduce((sum,i)=>sum+dc(i),0),ds.length*8)
+ const ds=topicDays(t),p=pct(ds.reduce((sum,i)=>sum+dc(i)+count(['q'+(150+i)]),0)+count(labs.slice(90).filter(x=>days[x.d].t===t).map(x=>'c'+x.id)),ds.length*6+labs.filter(x=>days[x.d].t===t).length)
  if(!({all:true,new:p===0,active:p>0&&p<100,done:p===100,saved:state.flags['t'+t]}[filter]))return ''
- return '<div class="topic">'+link('topic/'+t,logo(t)+'<div class="grow"><b>'+name+'</b><small>'+ds.length+' '+(ds.length===1?'session':'sessions')+' · '+ds.length*5+' questions · '+ds.length*3+' problems</small></div><div class="meter">'+bar(p)+'<span>'+p+'%</span></div>','topiclink')+mark('t'+t)+link('topic/'+t,icon('next',17), 'chev" aria-label="Open '+name)+'</div>'
+ return '<div class="topic">'+link('topic/'+t,logo(t)+'<div class="grow"><b>'+name+'</b><small>'+ds.length+' '+(ds.length===1?'session':'sessions')+' · '+ds.length*6+' questions · '+labs.filter(x=>days[x.d].t===t).length+' problems</small></div><div class="meter">'+bar(p)+'<span>'+p+'%</span></div>','topiclink')+mark('t'+t)+link('topic/'+t,icon('next',17), 'chev" aria-label="Open '+name)+'</div>'
  }).join('')||empty('No matching topics. Try a different status.')
 }
 function empty(s){return '<p class="empty">'+s+'</p>'}
@@ -83,7 +83,7 @@ const title=(h,desc,side='')=>'<div class="title between"><div><h1>'+h+'</h1><p>
 function crumb(route,name){return '<div class="crumb">'+link('home','Dashboard')+icon('next',15)+link(route,name)+'</div>'}
 function plan(t){
  let ds=t==null?days.map((_,i)=>i):topicDays(t)
- return (t==null?title('30-day study plan','Python backend engineering · 5 years of experience · 3 hours per day'):crumb('plan','Study plan')+title(topics[t][1],ds.length+' sessions · '+ds.length*8+' activities','<div class="line">'+note('t'+t)+mark('t'+t)+'<a class="secondary" href="'+topics[t][2]+'" target="_blank" rel="noopener noreferrer">'+icon('book')+'Reading</a></div>'))+
+ return (t==null?title('30-day study plan','Python backend engineering · 5 years of experience · 3 hours per day'):crumb('plan','Study plan')+title(topics[t][1],ds.length+' sessions · '+ds.length*8+' core activities','<div class="line">'+note('t'+t)+mark('t'+t)+'<a class="secondary" href="'+topics[t][2]+'" target="_blank" rel="noopener noreferrer">'+icon('book')+'Reading</a></div>'))+
  wrap(ds.map(i=>{const d=days[i];return link('day/'+i,'<b class="dayno">Day '+(i+1)+'</b>'+logo(d.t)+'<div class="grow"><b>'+d.name+'</b><small>'+d.desc+'</small></div>'+badge(levels[d.l],d.l)+'<span class="status">'+(dc(i)===8?icon('check'):dc(i)+' / 8')+'</span>'+icon('next',17),'listrow')}).join(''),'list')
 }
 const donebtn=id=>btn('done:'+id,icon('check',16)+(state.done[id]?'Completed':'Mark complete'),state.done[id]?'secondary':'primary')
@@ -104,35 +104,44 @@ function row(id){
 function day(i){
  const d=days[i],ids=dayIds(i)
  return crumb('plan','Study plan')+title('Day '+(i+1)+' · '+d.name,d.desc,'<div class="line">'+note('d'+i)+mark('d'+i)+'</div>')+
- '<div class="split"><div class="stack">'+wrap(head('Concepts & questions',dim('60 min'))+ids.slice(0,4).map(row).join(''))+wrap(head('Coding practice',dim('75 min'))+ids.slice(5).map(row).join(''))+wrap(head('Interview scenario',dim('45 min'))+row(ids[4]))+'</div><aside>'+
- wrap(head('Session progress',dc(i)+' / 8')+bar(pct(dc(i),8))+'<p>Answer aloud before revealing the model answer. Test both solutions, then explain the failure scenario and your recovery plan.</p><a href="'+topics[d.t][2]+'" class="secondary wide" target="_blank" rel="noopener noreferrer">'+icon('book',18)+'Further reading</a>')+
+ '<div class="split"><div class="stack">'+wrap(head('Concepts & questions',dim('60 min'))+ids.slice(0,4).map(row).join(''))+wrap(head('Coding practice',dim('75 min'))+ids.slice(5).map(row).join(''))+wrap(head('Interview scenario',dim('45 min'))+row(ids[4]))+wrap(head('Extra practice',dim('Optional'))+row('q'+(150+i))+labs.slice(90).filter(x=>x.d===i).map(x=>row('c'+x.id)).join(''))+'</div><aside>'+
+ wrap(head('Session progress',dc(i)+' / 8')+bar(pct(dc(i),8))+'<p>Answer aloud before revealing the model answer. Test your solutions, then explain the failure scenario and your recovery plan.</p><a href="'+topics[d.t][2]+'" class="secondary wide" target="_blank" rel="noopener noreferrer">'+icon('book',18)+'Further reading</a>')+
  wrap(head('Session notes')+editor('d'+i))+
  (i<29?link('day/'+(i+1),'Next session','primary wide'):link('mock','Start a mock','primary wide'))+'</aside></div>'
 }
 const opts=topics.map((a,i)=>[i,a[0]])
 function bank(isCode){
- return title(isCode?'Code lab':'Interview questions',isCode?'90 Python and SQL exercises with examples, tests and reference solutions.':'150 original prompts, including 30 production and design scenarios.')+
- '<div class="filters"><input id="query" type="search" value="'+esc(fl.query)+'" placeholder="Search '+(isCode?'problems':'questions')+'…" aria-label="Search this list">'+select('area',[['','All topics'],...opts],fl.area)+select('level',[['','All levels'],...(isCode?diff:levels).map((l,i)=>[i,l])],fl.level)+select('kind',[['','All items'],['todo','To do'],['done','Completed'],['saved','Saved'],...isCode?[]:[['common','Common questions'],['scenario','Scenarios']]],fl.kind)+'</div>'+wrap('<div id="results">'+results(isCode)+'</div>','list')
+ return title(isCode?'Code lab':'Interview questions',isCode?'100 Python and SQL exercises with examples, tests and reference solutions.':'180 prompts, including 60 scenarios. Company filters are suggested practice themes.')+
+ '<div class="filters"><input id="query" type="search" value="'+esc(fl.query)+'" placeholder="Search '+(isCode?'problems':'questions')+'…" aria-label="Search this list">'+select('area',[['','All topics'],...opts],fl.area)+select('level',[['','All levels'],...(isCode?diff:levels).map((l,i)=>[i,l])],fl.level)+select('kind',[['','All items'],['todo','To do'],['done','Completed'],['saved','Saved'],...isCode?[]:[['common','Common questions'],['scenario','Scenarios'],['extra','Advanced cases'],...trackOptions]],fl.kind)+'</div>'+wrap('<div id="results">'+results(isCode)+'</div>','list')
 }
 const common=new Set([0,1,3,4,5,6,7,10,11,13,15,16,17,18,19,20,24,25,26,27,28,30,31,32,35,36,40,45,47,48,49,50,52,55,56,57,58,60,61,62,65,66,70,72,75,77,80,82,84,85,86,87,90,95,96,97,100,101,102,105,110,112,115,120,125,130,131,135,140,145])
+function matchesBank(x,c){
+ const d=days[x.d],id=(c?'c':'q')+x.id,l=c?x.l:x.extra?3:d.l,tag=c?x.tag:x.scenario?'Scenario':'Question'
+ return !(fl.area&&d.t!=fl.area||fl.level&&l!=fl.level||fl.kind&&!((fl.kind.startsWith('track')&&matchesTrack(fl.kind,d.t))||({extra:x.extra,todo:!state.done[id],done:state.done[id],saved:state.flags[id],common:common.has(x.id),scenario:x.scenario}[fl.kind]))||fl.query&&![x.name,x.task,x.q,x.a,tag,topics[d.t][1]].join(' ').toLowerCase().includes(fl.query.toLowerCase()))
+}
 function results(c){
  return (c?labs:questions).map(x=>{
- let d=days[x.d],id=(c?'c':'q')+x.id,l=c?x.l:d.l,tag=c?x.tag:x.scenario?'Scenario':'Question'
- if(fl.area&&d.t!=fl.area||fl.level&&l!=fl.level||fl.kind&&!({todo:!state.done[id],done:state.done[id],saved:state.flags[id],common:common.has(x.id),scenario:x.scenario}[fl.kind])||fl.query&&![x.name,x.task,x.q,x.a,tag,topics[d.t][1]].join(' ').toLowerCase().includes(fl.query.toLowerCase()))return ''
+ let d=days[x.d],id=(c?'c':'q')+x.id,l=c?x.l:x.extra?3:d.l,tag=c?x.tag:x.scenario?'Scenario':'Question'
+ if(!matchesBank(x,c))return ''
  return '<div class="item">'+link(entry(id)[0],'<div class="grow"><small>'+topics[d.t][0]+' · '+tag+'</small><b>'+(x.name||x.q)+'</b></div>'+(state.done[id]?icon('check'):'')+badge((c?diff:levels)[l],l),'grow')+mark(id)+'</div>'
  }).join('')||empty('No matches. Try another topic or search term.')
 }
 function editor(id,code=false){
  return '<textarea class="'+(code?'code':'')+'" spellcheck="'+!code+'" data-'+(code?'draft':'note')+'="'+id+'" placeholder="'+(code?'Write your function…':'Write your notes…')+'" aria-label="'+(code?'Python editor':'Notes')+'">'+esc(code?state.drafts[id]??labs[Number(id.slice(1))].starter:state.notes[id])+'</textarea><small>'+(synced?'Autosaved in this browser':'Storage unavailable')+'</small>'
 }
+function nextQuestion(i){
+ const list=questions.filter(x=>matchesBank(x,false))
+ const index=list.findIndex(q=>q.id===i)
+ return index>=0&&list.length>1?list[(index+1)%list.length].id:(i+1)%180
+}
 function question(i){
  const q=questions[i],id='q'+i
- return crumb('ask','Questions')+'<div class="split">'+wrap('<div class="between">'+link('day/'+q.d,'Day '+(q.d+1)+' · '+topics[days[q.d].t][0],'textlink')+mark(id)+'</div><h1>'+q.q+'</h1><p>Give a concrete example and explain one trade-off.</p><details '+(state.done[id]?'open':'')+'><summary>Model answer</summary><p>'+q.a+'</p></details><div class="between">'+donebtn(id)+link('question/'+(i+1)%150,'Next question','secondary')+'</div>')+'<aside>'+wrap(head('My answer & notes')+editor(id))+link('day/'+q.d,'Session checklist','secondary wide')+'</aside></div>'
+ return crumb('ask','Questions')+'<div class="split">'+wrap('<div class="between">'+link('day/'+q.d,'Day '+(q.d+1)+' · '+topics[days[q.d].t][0],'textlink')+mark(id)+'</div><h1>'+q.q+'</h1><p>Give a concrete example and explain one trade-off.</p><details '+(state.done[id]?'open':'')+'><summary>Model answer</summary><p>'+q.a+'</p></details><div class="between">'+donebtn(id)+link('question/'+nextQuestion(i),'Next question','secondary')+'</div>')+'<aside>'+wrap(head('My answer & notes')+editor(id))+link('day/'+q.d,'Session checklist','secondary wide')+'</aside></div>'
 }
 
 function lab(i){
  const x=labs[i],id='c'+i
- return crumb('code','Code lab')+'<div class="lab">'+wrap('<div class="between">'+badge(diff[x.l],x.l)+'<div class="line">'+note(id)+mark(id)+'</div></div><h1>'+x.name+'</h1>'+link('day/'+x.d,'Day '+(x.d+1)+' · '+x.tag,'textlink')+'<p>'+x.task+'</p><h3>Test cases</h3><pre>'+esc((x.setup||'')+x.tests.join('\n'))+'</pre><details><summary>Reference solution</summary><pre>'+esc(x.code)+'</pre>'+btn('copy:'+i,icon('copy',16)+'Copy solution','plain')+'</details><div class="between">'+donebtn(id)+link('lab/'+(i+1)%90,'Next problem','secondary')+'</div>')+
+ return crumb('code','Code lab')+'<div class="lab">'+wrap('<div class="between">'+badge(diff[x.l],x.l)+'<div class="line">'+note(id)+mark(id)+'</div></div><h1>'+x.name+'</h1>'+link('day/'+x.d,'Day '+(x.d+1)+' · '+x.tag,'textlink')+'<p>'+x.task+'</p><h3>Test cases</h3><pre>'+esc((x.setup||'')+x.tests.join('\n'))+'</pre><details><summary>Reference solution</summary><pre>'+esc(x.code)+'</pre>'+btn('copy:'+i,icon('copy',16)+'Copy solution','plain')+'</details><div class="between">'+donebtn(id)+link('lab/'+(i+1)%100,'Next problem','secondary')+'</div>')+
  wrap(head('Python editor',btn('download:'+i,'Save .py','plain'))+editor(id,true)+(i===6?'<p>Use Save .py and run the file with Python 3.11+. This exercise needs its own event loop.</p>':'<div class="runbar">'+btn('run:'+i,icon('play',16,true)+'Run tests','primary')+btn('stop','Stop','plain')+'</div><pre id="output" role="status">Ready · '+x.tests.length+' test cases</pre><small>Python loads from jsDelivr on first run. Run only code you trust. For offline practice, save the file with tests.</small>'))+'</div>'
 }
 function stop(){
@@ -169,10 +178,12 @@ function records(saved){
  return '<div class="item">'+link(to,'<div><small>'+tag+'</small><b>'+name+'</b>'+(saved?'':'<p class="memo">'+esc(state.notes[id])+'</p>')+'</div>','grow')+note(id)+(saved?btn('flag:'+id,icon('check',15)+'Reviewed','secondary'):'')+'</div>'
  }).join('')||empty(saved?'Use the bookmark on a topic, problem or question to revisit it here.':'Use the note icon on an activity to add a note.'),'list')
 }
-const rounds=[['all','Mixed backend'],['common','Common questions'],['bank','Banking · NatWest focus'],['product','Product engineering'],['infra','Cloud & platform'],['design','System design'],['review','Review list'],...opts]
+const rounds=[['all','Mixed backend'],['common','Common questions'],['bank','Banking · NatWest focus'],['product','Product engineering'],['infra','Cloud & platform'],['design','System design'],['review','Review list'],['extra','Advanced cases'],...trackOptions,...opts]
 function startMock(){
  const focus=$('round').value,pool=questions.filter(q=>{
  const t=days[q.d].t
+ if(focus.startsWith('track'))return matchesTrack(focus,t)
+ if(focus==='extra')return q.extra
  if(focus==='common')return common.has(q.id)
  if(focus==='review')return state.flags['q'+q.id]||state.flags['t'+t]||state.flags['d'+q.d]
  if(focus==='design')return q.scenario
@@ -196,7 +207,7 @@ let lastPage=''
 function render(){
  stop();box.close()
  let [page,v]=location.hash.slice(1).split('/'),i=Number(v)
- if(!['plan','mock','ask','code','notes','review'].includes(page)&&!(Number.isInteger(i)&&i>=0&&i<({topic:15,day:30,lab:90,question:150}[page])))page='home'
+ if(!['plan','mock','ask','code','notes','review'].includes(page)&&!(Number.isInteger(i)&&i>=0&&i<({topic:15,day:30,lab:100,question:180}[page])))page='home'
  const tab=({day:'plan',topic:'plan',question:'ask',lab:'code'})[page]||page
  if(lastPage!==tab)fl={}
  lastPage=tab
