@@ -18,7 +18,7 @@ const iconMap = { Dashboard:'⌂', Curriculum:'▦', 'Code lab':'⌘', Questions
 export default function App({ curriculum }) {
   const { topics = [], days = [], lessons = [], questions = [], labs = [] } = curriculum || {}
   const [tab, setTab] = useState('Dashboard')
-  const [selectedTopic, setSelectedTopic] = useState(0)
+  const [selectedTopic, setSelectedTopic] = useState(-1)
   const [search, setSearch] = useState('')
   const [expanded, setExpanded] = useState(null)
   const [activeLesson, setActiveLesson] = useState(null)
@@ -35,8 +35,13 @@ export default function App({ curriculum }) {
     const headers = { 'X-User-Id': userId }
     fetch(API + '/api/progress', { headers })
       .then(r => { if (!r.ok) throw new Error('API unavailable'); return r.json() })
-      .then(data => {
+      .then(async data => {
         setState(current => ({ ...current, done: { ...current.done, ...(data.done || {}) } }))
+        const notesResponse = await fetch(API + '/api/notes', { headers })
+        if (notesResponse.ok) {
+          const notesData = await notesResponse.json()
+          setState(current => ({ ...current, notes: { ...current.notes, ...(notesData.notes || {}) } }))
+        }
         setApiStatus('connected')
       })
       .catch(() => setApiStatus('local'))
@@ -125,9 +130,9 @@ export default function App({ curriculum }) {
           <div className="lesson-layout"><div className="lesson-list">{filteredLessons.map(lesson => <button className="lesson-row" key={lesson.id} onClick={() => openLesson(lesson)}><span className="lesson-type">{state.done['l' + lesson.id] ? '✓' : '↗'}</span><span><strong>{lesson.name}</strong><small>{topics[days[lesson.d]?.t]?.[0]} · {days[lesson.d]?.name}</small></span><b>→</b></button>)}</div><aside className="lesson-aside"><span className="eyebrow">STUDY TIP</span><h3>Understand, then apply.</h3><p>Read the definition, walk through the example and connect the concept to a real backend project.</p><div className="aside-number">{filteredLessons.length}</div><small>matching lessons</small></aside></div></>}
       </section>}
 
-      {tab === 'Code lab' && <section className="page-content"><PageIntro eyebrow="PRACTICE BY BUILDING" title="Coding challenge library" text="Work through the original PrepStack exercises, from fundamentals to production scenarios." /><div className="exercise-grid">{labs.map(lab => <article className="exercise-card" key={lab.id}><div className="exercise-meta"><span>{lab.tag}</span><span>{['Easy','Medium','Hard'][lab.l] || 'Challenge'}</span></div><h3>{lab.name}</h3><p>{lab.task}</p><pre>{lab.starter}</pre><button className="text-button" onClick={() => navigator.clipboard?.writeText(lab.code)}>Copy reference solution ↗</button></article>)}</div></section>}
+      {tab === 'Code lab' && <section className="page-content"><PageIntro eyebrow="PRACTICE BY BUILDING" title="Coding challenge library" text="Work through the original PrepStack exercises, from fundamentals to production scenarios." /><div className="exercise-grid">{labs.map(lab => <article className="exercise-card" key={lab.id}><div className="exercise-meta"><span>{lab.tag}</span><span>{['Easy','Medium','Hard'][lab.l] || 'Challenge'}</span></div><h3>{lab.name}</h3><p>{lab.task}</p><pre>{lab.starter}</pre><div className="exercise-actions"><button className="text-button" onClick={() => navigator.clipboard?.writeText(lab.code)}>Copy reference solution ↗</button><button className="text-button" onClick={() => toggleDone('c' + lab.id)}>{state.done['c' + lab.id] ? '✓ Completed' : 'Mark complete'}</button></div></article>)}</div></section>}
 
-      {tab === 'Questions' && <section className="page-content"><PageIntro eyebrow="INTERVIEW READINESS" title="Question bank" text="Review the full question bank and scenario-based explanations." /><div className="question-list">{questions.map((q,i) => <details className="question-card" key={q.id ?? i}><summary><span>Q{i + 1}</span>{q.q}</summary><p>{q.a}</p></details>)}</div></section>}
+      {tab === 'Questions' && <section className="page-content"><PageIntro eyebrow="INTERVIEW READINESS" title="Question bank" text="Review the full question bank and scenario-based explanations." /><div className="question-list">{questions.map((q,i) => <details className="question-card" key={q.id ?? i}><summary><span>Q{i + 1}</span>{q.q}</summary><p>{q.a}</p><button className="text-button" onClick={() => toggleDone('q' + q.id)}>{state.done['q' + q.id] ? '✓ Reviewed' : 'Mark as reviewed'}</button></details>)}</div></section>}
 
       {tab === 'Study plan' && <section className="page-content"><PageIntro eyebrow="A STRUCTURED ROUTINE" title="30-day study plan" text="The original day-by-day schedule, with its topics, descriptions and checkpoints." /><div className="day-grid">{days.map((day,i) => <article className="day-card" key={i}><span>DAY {i + 1} · {topics[day.t]?.[0]}</span><h3>{day.name}</h3><p>{day.desc}</p><div className="day-questions">{day.qs?.length || 0} questions</div></article>)}</div></section>}
 
