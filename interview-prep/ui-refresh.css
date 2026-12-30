@@ -1,0 +1,25 @@
+/* PrepStack UI refresh — polish layer over the existing dashboard components */
+:root{--ink:#17243b;--muted:#65748a;--green:#6557d9;--border:#e3e7f1;--soft:#f0edff;--bg:#f6f7fc}
+body{background:linear-gradient(180deg,#f8f9ff 0,#f5f7fb 360px,var(--bg) 100%)}
+header{background:rgba(255,255,255,.9);backdrop-filter:blur(16px);position:sticky;top:0;z-index:20;box-shadow:0 3px 20px #1c285008}
+.top{gap:clamp(12px,2vw,26px)}
+.brand{letter-spacing:-.7px}
+nav a.current:after{background:linear-gradient(90deg,#6557d9,#8b7df5);height:3px}
+.primary{background:linear-gradient(135deg,#6255d7,#5144bd);box-shadow:0 4px 12px #6255d71c}
+.primary:hover{background:linear-gradient(135deg,#5144bd,#41349e);transform:translateY(-1px)}
+.secondary{border-color:#d9d7f5;color:#5a4fc4}
+.secondary:hover{background:#f3f1ff}
+.card,.hero{box-shadow:0 8px 28px #26324b08;transition:box-shadow .2s,border-color .2s,transform .2s}
+.card:hover{box-shadow:0 12px 34px #26324b0d}
+.card{border-color:#e3e7f1}
+.hero{border-color:#d6e9e4;box-shadow:0 10px 30px #13866b0a}
+.topic,.listrow,.item{transition:background .16s}
+.topic:hover,.listrow:hover,.item:hover{background:#fafaff}
+.logo{border:1px solid #ffffffaa}
+.bar i{background:linear-gradient(90deg,#6557d9,#8b7df5)}
+.ring{background:conic-gradient(#6557d9 var(--p),#e8e9f4 0)}
+.iconbtn:hover,.plain:hover,.iconbtn.active,.chev:hover{color:#6557d9;background:#f0edff}
+input:focus,textarea:focus,select:focus{outline:3px solid #6557d922;border-color:#8175e8}
+.badge{letter-spacing:.01em}
+pre,.snippet{border:1px solid #e6e9f2}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
