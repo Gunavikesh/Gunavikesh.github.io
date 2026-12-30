@@ -99,6 +99,17 @@ def health():
     return {"status": "ok", "service": "prepstack-api"}
 
 
+@app.get("/api/workspace")
+def get_workspace(user_id: str = Depends(current_user), db: Session = Depends(get_db)):
+    """Return all user workspace state in one request for every React page."""
+    progress_rows = db.scalars(select(Progress).where(Progress.user_id == user_id)).all()
+    note_rows = db.scalars(select(Note).where(Note.user_id == user_id)).all()
+    return {
+        "done": {row.item_id: row.completed for row in progress_rows},
+        "notes": {row.item_id: row.content for row in note_rows},
+    }
+
+
 @app.get("/api/progress")
 def get_progress(user_id: str = Depends(current_user), db: Session = Depends(get_db)):
     rows = db.scalars(select(Progress).where(Progress.user_id == user_id)).all()
