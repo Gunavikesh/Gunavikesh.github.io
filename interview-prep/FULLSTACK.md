@@ -41,3 +41,14 @@ GitHub Pages cannot host FastAPI or PostgreSQL. Use a separate Python-capable ho
 ## Data and security notes
 
 The curriculum is loaded from the existing PrepStack JS data modules, preserving the existing topics, lessons, coding challenges and interview questions. This starter backend stores per-browser progress and notes. The browser sends an anonymous ID in `X-User-Id`; this is suitable only for a personal prototype, not secure user accounts. Add authentication, authorization, rate limiting, migrations and backups before opening it to multiple users or storing sensitive data.
+
+
+## Enable deployment
+
+1. In GitHub, open **Settings → Pages** and set the build/deployment source to **GitHub Actions**.
+2. In Render, create a new Blueprint deployment from this repository. The root `render.yaml` provisions the FastAPI service and PostgreSQL database.
+3. Copy the deployed API base URL from Render.
+4. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**. Create `PREPSTACK_API_URL` with the API base URL (for example, `https://your-service.onrender.com`).
+5. Re-run the **Build and deploy PrepStack** workflow, or push another change under `interview-prep/`.
+
+The workflow builds the React app and overlays the compiled files into the existing `/interview-prep/` path in the Pages artifact. The portfolio homepage and the existing standalone reference pages remain in the artifact.
