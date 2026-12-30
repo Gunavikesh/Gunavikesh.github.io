@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import ReferencePages from './ReferencePages.jsx'
 
 const API = import.meta.env.VITE_API_URL || ''
 const USER_KEY = 'prepstack.browser-user'
@@ -13,7 +14,9 @@ const initialLocal = () => {
   try { return JSON.parse(localStorage.getItem(localKey) || '{"done":{},"notes":{}}') }
   catch { return { done: {}, notes: {} } }
 }
-const iconMap = { Dashboard:'⌂', Curriculum:'▦', 'Code lab':'⌘', Questions:'？', 'Study plan':'▤', Progress:'◷' }
+const iconMap = { Dashboard:'⌂', Curriculum:'▦', 'Code lab':'⌘', Questions:'？', 'Study plan':'▤', Progress:'◷', Roadmap:'⌖', 'Python core lab':'Py', Complexity:'ƒ', 'All-in-one library':'▤', 'Classic workspace':'◫' }
+const workspacePages = ['Dashboard', 'Curriculum', 'Code lab', 'Questions', 'Study plan', 'Progress']
+const referencePages = ['Roadmap', 'Python core lab', 'Complexity', 'All-in-one library', 'Classic workspace']
 
 export default function App({ curriculum }) {
   const { topics = [], days = [], lessons = [], questions = [], labs = [] } = curriculum || {}
@@ -98,12 +101,12 @@ export default function App({ curriculum }) {
       <a className="brand" href="#top"><span className="brand-mark">P</span><span>PrepStack<small>ENGINEERING ACADEMY</small></span></a>
       <div className="side-label">WORKSPACE</div>
       <nav className="side-nav">
-        {['Dashboard', 'Curriculum', 'Code lab', 'Questions', 'Study plan', 'Progress'].map(item =>
+        {workspacePages.map(item =>
           <button key={item} className={tab === item ? 'nav-item active' : 'nav-item'} onClick={() => { setTab(item); setActiveLesson(null) }}>
             <span className="nav-icon">{iconMap[item]}</span>{item}
           </button>)}
       </nav>
-      <div className="resource-links"><span className="side-label">REFERENCE LIBRARY</span><a href="./complete-roadmap.html">Full roadmap ↗</a><a href="./python-collections.html">Python core lab ↗</a><a href="./complexity.html">Complexity reference ↗</a><a href="./all-in-one.html">All-in-one library ↗</a><a href="./legacy.html">Classic workspace ↗</a></div>
+      <div className="resource-links"><span className="side-label">REFERENCE LIBRARY</span>{referencePages.map(item => <button key={item} className={tab === item ? 'resource-nav active' : 'resource-nav'} onClick={() => { setTab(item); setActiveLesson(null) }}>{item} <span>→</span></button>)}</div>
       <div className="sidebar-bottom">
         <div className="sidebar-progress"><span>YOUR LEARNING JOURNEY</span><strong>{percent}%</strong><div className="mini-track"><i style={{ width: percent + '%' }} /></div><small>{completed} activities completed</small></div>
         <div className="api-state"><i className={apiStatus === 'connected' ? 'online' : ''} />{apiStatus === 'connected' ? 'Cloud sync connected' : 'Saved on this device'}</div>
@@ -148,6 +151,7 @@ export default function App({ curriculum }) {
       {tab === 'Study plan' && <section className="page-content"><PageIntro eyebrow="A STRUCTURED ROUTINE" title="30-day study plan" text="The original day-by-day schedule, with its topics, descriptions and checkpoints." /><div className="day-grid">{days.map((day,i) => <article className="day-card" key={i}><span>DAY {i + 1} · {topics[day.t]?.[0]}</span><h3>{day.name}</h3><p>{day.desc}</p><div className="day-questions">{day.qs?.length || 0} questions</div></article>)}</div></section>}
 
       {tab === 'Progress' && <section className="page-content"><PageIntro eyebrow="CONSISTENCY OVER INTENSITY" title="Your progress" text="Progress is tracked per lesson and synchronized to the API when configured." /><div className="progress-overview"><div className="progress-circle" style={{ '--progress': percent + '%' }}><strong>{percent}%</strong><small>complete</small></div><div><h2>{completed} completed activities</h2><p>Across {totalActivities} lessons, challenges and interview questions.</p><div className="progress-wide"><i style={{ width: percent + '%' }} /></div></div></div><div className="track-grid">{topicProgress.map(item => <div className="track-card" key={item.index}><h3>{item.topic[0]}</h3><p>{item.done} / {item.total} lessons</p><div className="track-meter"><i style={{ width: item.percent + '%' }} /></div></div>)}</div></section>}
+      {referencePages.includes(tab) && <ReferencePages page={tab} done={state.done} onToggle={toggleDone} onOpenCurriculum={() => setTab('Curriculum')} />}
     </main>
   </div>
 }
