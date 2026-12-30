@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import ReferencePages from './ReferencePages.jsx'
+import DeepLessonContent from './DeepLessonContent.jsx'
 
 const API = import.meta.env.VITE_API_URL || ''
 const USER_KEY = 'prepstack.browser-user'
@@ -241,6 +242,7 @@ function LessonView({ lesson, lessons, days, topics, done, onToggle, note, onNot
           <div className="knowledge-section-label">07 · CHECK YOUR UNDERSTANDING</div><h3>Interview preparation</h3>
           <div className="knowledge-qa">{sections.questions.map(([q,a],i)=><details key={i}><summary>{q}</summary><p>{a}</p></details>)}</div>
         </section>
+        <DeepLessonContent lesson={lesson} />
         <section className="knowledge-section">
           <div className="knowledge-section-label">CONTINUE LEARNING</div><h3>Related {topic[0]} lessons</h3>
           <div className="knowledge-related">{related.slice(0,8).map(item=><button key={item.id} onClick={()=>onOpen(item)}>{item.name}<span>→</span></button>)}</div>
