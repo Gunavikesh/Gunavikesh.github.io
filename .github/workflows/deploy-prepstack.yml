@@ -1,0 +1,58 @@
+name: Build and deploy PrepStack
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "interview-prep/**"
+      - "render.yaml"
+      - ".github/workflows/deploy-prepstack.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build React frontend
+        working-directory: interview-prep/client
+        env:
+          VITE_API_URL: ${{ secrets.PREPSTACK_API_URL }}
+        run: |
+          npm install
+          npm run build
+      - name: Assemble GitHub Pages site
+        run: |
+          mkdir _site
+          git archive HEAD | tar -x -C _site
+          mkdir -p _site/interview-prep
+          cp -a interview-prep/client/dist/. _site/interview-prep/
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
