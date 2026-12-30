@@ -103,6 +103,7 @@ export default function App({ curriculum }) {
             <span className="nav-icon">{iconMap[item]}</span>{item}
           </button>)}
       </nav>
+      <div className="resource-links"><span className="side-label">REFERENCE LIBRARY</span><a href="./complete-roadmap.html">Full roadmap ↗</a><a href="./python-collections.html">Python core lab ↗</a><a href="./complexity.html">Complexity reference ↗</a><a href="./all-in-one.html">All-in-one library ↗</a><a href="./legacy.html">Classic workspace ↗</a></div>
       <div className="sidebar-bottom">
         <div className="sidebar-progress"><span>YOUR LEARNING JOURNEY</span><strong>{percent}%</strong><div className="mini-track"><i style={{ width: percent + '%' }} /></div><small>{completed} activities completed</small></div>
         <div className="api-state"><i className={apiStatus === 'connected' ? 'online' : ''} />{apiStatus === 'connected' ? 'Cloud sync connected' : 'Saved on this device'}</div>
