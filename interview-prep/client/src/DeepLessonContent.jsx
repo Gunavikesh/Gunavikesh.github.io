@@ -364,6 +364,155 @@ const references = [
   }
 ]
 
+  {
+    match: /\bstrings?\b|text processing|unicode|formatting/i,
+    title: 'Python strings — complete method reference',
+    intro: 'str is an immutable Unicode sequence. String operations create new strings; they do not modify the original. Indexing and slicing operate on code points, not user-perceived grapheme clusters or encoded byte positions.',
+    mental: 'Text crosses multiple representations: Unicode text in Python, encoded bytes on the wire, and database collation/search semantics. Normalize and validate at system boundaries, and encode explicitly when producing bytes.',
+    syntax: 'raw = "  sku-104, 3  "\nclean = raw.strip().lower()\nsku, quantity = clean.split(",")\nprint(sku, int(quantity))',
+    operations: [
+      ['lower() / upper() / casefold()', 'Return case-transformed text. casefold is designed for caseless matching.', 'O(n), creates a new string.'],
+      ['strip([chars]) / lstrip / rstrip', 'Remove leading/trailing whitespace or any characters in the supplied set.', 'O(n). chars is a set of characters, not a substring.'],
+      ['split(sep=None, maxsplit=-1)', 'Split into a list. None collapses whitespace; explicit separator preserves empty fields.', 'O(n) time and output memory.'],
+      ['rsplit / splitlines', 'Split from right or at line boundaries.', 'O(n).'],
+      ['join(iterable)', 'Join strings using this string as separator.', 'O(total output length); usually better than repeated +=.'],
+      ['replace(old, new[, count])', 'Return a copy with occurrences replaced.', 'O(n + output).'],
+      ['find / index / startswith / endswith', 'Search or test prefix/suffix; index raises ValueError when absent.', 'O(n) worst case.'],
+      ['removeprefix / removesuffix', 'Remove an exact prefix or suffix if present.', 'O(n).'],
+      ['partition / rpartition', 'Split into a three-tuple around the first/last separator.', 'O(n); useful for parsing one delimiter.'],
+      ['format / f-string', 'Interpolate values with explicit formatting rules.', 'Formatting cost depends on values; avoid logging secrets.'],
+      ['encode(encoding, errors)', 'Convert text to bytes using an explicit encoding.', 'O(n) time and output bytes allocation.']
+    ],
+    examples: [
+      ['split and join', 'parts = "A, B, C".split(", ")\nnormalized = "|".join(part.strip().upper() for part in parts)\nprint(normalized)', 'Use join with a generator to build a final string without repeated concatenation.'],
+      ['Unicode and byte length', 'name = "München"\nprint(len(name))\nprint(len(name.encode("utf-8")))', 'Character count and UTF-8 byte length differ; external payload limits may be byte-based.']
+    ],
+    production: 'Normalize identifiers, parse delimited files, build safe log messages, create deterministic cache keys and serialize payloads. Use csv/json libraries for structured formats instead of splitting manually when quoting and escaping rules exist.',
+    pitfalls: ['Strings are immutable; methods return a new value.', 'strip("abc") removes any of those characters from both ends, not the exact substring "abc".', 'split(",") and split() have different whitespace/empty-field behavior.', 'Do not concatenate in a loop for large output; collect and join.', 'Do not assume len(str) equals display width or encoded byte length.'],
+    tests: 'Test empty input, leading/trailing whitespace, repeated separators, empty fields, Unicode combining characters, malformed encodings and large input.',
+    questions: [['Why is join preferred over repeated concatenation?', 'join computes and allocates the final result efficiently rather than repeatedly creating intermediate strings.'], ['strip versus removeprefix?', 'strip treats its argument as a set of characters; removeprefix removes one exact prefix.']]
+  },
+  {
+    match: /sqlalchemy|orm|async session|database session|repository pattern/i,
+    title: 'SQLAlchemy and ORM engineering',
+    intro: 'SQLAlchemy maps Python objects to relational rows while retaining access to SQL expression construction. The ORM identity map, unit of work and session lifecycle are powerful, but they must be understood to avoid stale state, accidental queries and transaction leaks.',
+    mental: 'A Session/AsyncSession is a unit-of-work and identity-map boundary, not a global connection. It tracks object changes and flushes SQL inside a transaction. Commit makes changes durable; rollback discards the current transaction. A session is not safe to share concurrently across tasks.',
+    syntax: 'from sqlalchemy.ext.asyncio import async_sessionmaker\n\nSessionFactory = async_sessionmaker(engine, expire_on_commit=False)\n\nasync def create_order(data):\n    async with SessionFactory() as session:\n        async with session.begin():\n            order = Order(**data)\n            session.add(order)\n        return order',
+    operations: [
+      ['select(Model)', 'Build a typed SELECT statement.', 'Inspect generated SQL and plan.'],
+      ['session.add(obj)', 'Attach a new/transient object to the unit of work.', 'SQL may execute on flush/commit, not add.'],
+      ['flush()', 'Send pending SQL to DB without committing transaction.', 'Use when generated IDs are needed before commit.'],
+      ['commit()', 'Flush and commit transaction.', 'Commit failure requires rollback/cleanup.'],
+      ['rollback()', 'Roll back current transaction and expire/reset state as configured.', 'Use after transaction errors.'],
+      ['refresh(obj)', 'Reload selected object state from database.', 'Can add a query round trip.'],
+      ['selectinload / joinedload', 'Eager-load relationships to control query count.', 'Choose based on cardinality and row multiplication.'],
+      ['scalars / execute', 'Execute statement and consume result objects.', 'Understand scalar versus row result shape.'],
+      ['begin()', 'Create explicit transaction scope.', 'Keep transaction duration short.']
+    ],
+    examples: [
+      ['Avoid N+1 queries', 'stmt = select(Order).options(selectinload(Order.items))\nresult = await session.execute(stmt)\norders = result.scalars().all()', 'Eager loading fetches related rows in a bounded number of queries instead of one query per order.'],
+      ['Concurrent task sessions', 'async def process_one(order_id):\n    async with SessionFactory() as session:\n        order = await session.get(Order, order_id)\n        ...', 'Each concurrent task owns its own AsyncSession.']
+    ],
+    production: 'Create the engine and session factory once per application process; create one session per request or unit of work. Keep transaction ownership explicit in the service layer, use eager loading intentionally, configure pool size/timeouts, parameterize statements and test against real PostgreSQL.',
+    pitfalls: ['Never share one AsyncSession among concurrent asyncio tasks.', 'A query can trigger lazy loading and hidden N+1 behavior.', 'Flush is not commit; a later rollback can still undo flushed work.', 'Long-lived sessions accumulate stale identity-map state.', 'Returning ORM objects after closing a session can trigger detached/lazy-load errors.'],
+    tests: 'Test transaction rollback, unique/FK constraint errors, concurrent updates, eager loading query counts, session cleanup after exceptions and migration compatibility.',
+    questions: [['Session versus connection?', 'A connection is a database communication resource. A Session is an ORM unit-of-work/identity-map abstraction that acquires connections as needed.'], ['Flush versus commit?', 'Flush sends pending SQL inside the current transaction; commit makes the transaction durable.'], ['Why one AsyncSession per task?', 'AsyncSession is mutable transactional state and is not safe for concurrent use by multiple tasks.']]
+  },
+  {
+    match: /mongodb|document database|nosql|aggregation pipeline/i,
+    title: 'MongoDB and document data modelling',
+    intro: 'MongoDB stores BSON documents in collections. The document model supports nested structures and flexible schemas, but schema flexibility does not remove the need for deliberate validation, indexes, consistency and data lifecycle design.',
+    mental: 'Model around access patterns. Embed data that is read and updated together within bounded size; reference data that grows independently, is shared broadly or needs separate lifecycle. Single-document writes are atomic; multi-document transactions have additional cost.',
+    syntax: 'db.orders.createIndex({ customer_id: 1, created_at: -1 })\ndb.orders.find({ customer_id: "c-1" })\n  .sort({ created_at: -1 })\n  .limit(20)',
+    operations: [
+      ['find / findOne', 'Filter documents using query predicates.', 'Use projection to limit returned fields.'],
+      ['insertOne / insertMany', 'Insert documents.', 'Validate schema and handle duplicate key errors.'],
+      ['updateOne / updateMany', 'Apply atomic update operators to matching documents.', 'Use $set/$inc/$addToSet rather than read-modify-write when possible.'],
+      ['replaceOne', 'Replace a full document.', 'Can accidentally remove fields added by newer code.'],
+      ['deleteOne / deleteMany', 'Remove matching documents.', 'Use safeguards for broad filters.'],
+      ['aggregate', 'Run staged transformations and joins.', 'Place selective $match early and inspect explain.'],
+      ['createIndex', 'Build index for query/sort patterns.', 'Every index adds write and storage cost.'],
+      ['explain', 'Inspect winning query plan and examined documents.', 'Compare docsExamined to nReturned.']
+    ],
+    examples: [
+      ['Atomic inventory decrement', 'db.inventory.updateOne(\n  { sku: "A", available: { $gte: 2 } },\n  { $inc: { available: -2 } }\n)', 'The filter and update are evaluated atomically for the matched document; inspect matchedCount to know whether reservation succeeded.']
+    ],
+    production: 'Document the schema even when the database is flexible. Add schema validation, compound indexes matching real filters/sorts, bounded embedded arrays, unique constraints where needed, TTL indexes for expiring data and explain-plan monitoring. Use change streams or messaging for integration with explicit resume/replay handling.',
+    pitfalls: ['Unbounded arrays can cause document growth and performance problems.', 'Flexible schema can create inconsistent field types across records.', 'An index that helps reads may hurt write throughput.', 'Multi-document workflows are not automatically atomic.', 'Avoid storing credentials or secrets in documents without encryption and access controls.'],
+    tests: 'Test duplicate keys, missing/null fields, mixed schema versions, concurrent atomic updates, aggregation edge cases, index usage and migration/backfill behavior.',
+    questions: [['Embed versus reference?', 'Embed when data is bounded and read/updated together. Reference when data grows independently, is shared or has a separate lifecycle.'], ['Are MongoDB updates atomic?', 'A single-document write is atomic. Multi-document transactions are available but carry additional coordination cost.']]
+  },
+  {
+    match: /redis|caching|cache invalidation|ttl|distributed cache/i,
+    title: 'Redis and caching patterns',
+    intro: 'Redis is an in-memory data structure server commonly used for caching, counters, ephemeral coordination and queues/streams. Cache correctness depends on key design, TTL, invalidation, serialization and stampede control.',
+    mental: 'A cache is a performance layer, not the source of truth unless explicitly designed as one. Every cache entry needs an owner, key, freshness policy, invalidation rule and behavior when Redis is unavailable.',
+    syntax: 'SET product:SKU-1 "{...json...}" EX 300\nGET product:SKU-1\nDEL product:SKU-1\nINCR rate:user:42',
+    operations: [
+      ['GET / SET', 'Read/write string values; SET supports expiry and conditional modes.', 'O(1) average for simple values.'],
+      ['MGET / MSET', 'Read/write multiple keys in one round trip.', 'Reduces network overhead.'],
+      ['EXPIRE / TTL', 'Set/read key lifetime.', 'Choose TTL from freshness and load requirements.'],
+      ['HSET / HGETALL', 'Store/read hash fields.', 'Avoid unbounded hashes.'],
+      ['LPUSH / RPOP', 'List operations often used for simple queues.', 'For durable messaging, use a dedicated broker.'],
+      ['SADD / SISMEMBER', 'Set insertion and membership.', 'Average O(1).'],
+      ['ZADD / ZRANGE', 'Sorted set with score ordering.', 'Useful for rankings and time-based indexes.'],
+      ['SET NX PX', 'Conditional write with expiry, often used in lock patterns.', 'Distributed locks need fencing/lease reasoning.']
+    ],
+    examples: [
+      ['Cache-aside flow', 'value = await cache.get(key)\nif value is None:\n    value = await repository.load(id)\n    await cache.set(key, serialize(value), ttl=300)', 'On writes, update the database first and invalidate/update the cache according to a documented consistency policy.']
+    ],
+    production: 'Use cache-aside for read-heavy data, include tenant and version in keys, set TTLs with jitter, prevent stampedes with single-flight/locks, bound memory with an eviction policy, monitor hit ratio/latency/evictions and define graceful fallback when Redis is unavailable.',
+    pitfalls: ['Cache invalidation is a consistency decision, not merely DEL.', 'A hot key can overload one shard/instance.', 'A cache stampede can send a burst to the database after expiry.', 'Never rely on volatile cache as the only copy of business-critical state.', 'Avoid unbounded key cardinality and PII in key names.'],
+    tests: 'Test cache miss/hit, stale data, invalidation after write, Redis outage, concurrent misses, TTL expiry and serialization version changes.',
+    questions: [['What is cache-aside?', 'The application checks cache first, loads from source on miss, then populates cache. Writes update the source and invalidate/update the cache.'], ['How do you prevent cache stampede?', 'Use TTL jitter, request coalescing/single-flight, stale-while-revalidate or controlled locks, and protect the origin with concurrency limits.']]
+  },
+  {
+    match: /authentication|authorization|jwt|oauth|security|owasp|rbac|tenant isolation/i,
+    title: 'Backend security, authentication and authorization',
+    intro: 'Security is a system property across identity, authorization, input validation, secrets, transport, storage, logging and dependency management. Authentication proves an identity; authorization decides what that identity may do to a specific resource.',
+    mental: 'Treat every request as untrusted. Establish identity from a verified credential, load the relevant tenant/resource context, authorize the action against ownership and policy, validate input, then execute the operation. Never trust a user-supplied role or tenant ID without server-side verification.',
+    syntax: 'principal = verify_access_token(token)\nresource = await repository.get(order_id)\nif resource.tenant_id != principal.tenant_id:\n    raise NotFound()  # avoid leaking cross-tenant existence\nrequire_permission(principal, "orders:read")',
+    operations: [
+      ['Password hashing', 'Use Argon2id/bcrypt/scrypt with per-password salt.', 'Never encrypt passwords for later recovery.'],
+      ['JWT validation', 'Verify signature, allowed algorithm, issuer, audience, expiry and not-before.', 'Decode is not verification.'],
+      ['OAuth2/OIDC', 'Use authorization code with PKCE for user-facing clients; validate scopes and token audience.', 'Do not treat ID token as API access token.'],
+      ['RBAC', 'Map roles to permissions and permissions to actions.', 'Avoid hard-coded role checks scattered through routes.'],
+      ['ABAC', 'Evaluate subject, resource, action and environment attributes.', 'Useful for tenant/resource ownership policies.'],
+      ['CSRF/CORS', 'Protect cookie-authenticated state changes; configure explicit origins.', 'CORS is not authentication.'],
+      ['Secret management', 'Use a managed secret store and rotation process.', 'Do not commit secrets or bake them into images.'],
+      ['Parameterized SQL', 'Pass values as parameters, not string concatenation.', 'Also validate business semantics.']
+    ],
+    examples: [
+      ['Tenant-scoped query', 'stmt = select(Order).where(\n    Order.id == order_id,\n    Order.tenant_id == principal.tenant_id\n)', 'Enforce tenant scope in the data access query, not only in a frontend filter.']
+    ],
+    production: 'Centralize token verification and policy checks, enforce tenant scope in repositories, use least privilege for users and service identities, rotate secrets, encrypt transport/storage, rate-limit sensitive endpoints, redact logs and run dependency/container scans.',
+    pitfalls: ['JWT decoding without signature/claim validation is not authentication.', 'A valid user can still access another tenant resource if ownership is not checked.', 'CORS does not stop non-browser clients.', 'Do not log access tokens, passwords, API keys or sensitive payloads.', 'Long-lived tokens increase impact of theft; design revocation/rotation.'],
+    tests: 'Test expired/forged/wrong-audience tokens, missing scopes, cross-tenant IDs, privilege escalation, mass assignment, injection payloads, rate limits and secret redaction.',
+    questions: [['Authentication versus authorization?', 'Authentication establishes who the caller is. Authorization decides whether that caller may perform an action on a resource.'], ['What must be validated in a JWT?', 'Signature and allowed algorithm, issuer, audience, expiry/not-before and application-specific claims/scopes.'], ['Why enforce tenant filters in the repository?', 'It makes data isolation part of the query boundary and reduces the chance a route forgets an ownership check.']]
+  },
+  {
+    match: /system design|scalability|availability|reliability|load balancing|rate limit|capacity planning/i,
+    title: 'System design and production architecture',
+    intro: 'System design is a process for turning requirements and constraints into a system with explicit data ownership, APIs, scaling strategy, failure behavior, security and operational targets. Begin with requirements and estimates—not a list of fashionable technologies.',
+    mental: 'A design is a set of trade-offs. State the workload, consistency needs, latency target, availability target, data retention, security boundary and team constraints. Then choose the simplest architecture that meets them and identify bottlenecks and failure domains.',
+    syntax: 'Client → CDN / Load Balancer → API layer\n                           ↓\n                    Stateless services\n                     ↙          ↘\n              Cache             Database\n                ↓                  ↓\n            Event broker ← Transactional outbox\n                ↓\n           Async workers',
+    operations: [
+      ['Requirements', 'Separate functional and non-functional requirements.', 'Quantify latency, availability, throughput, retention and RPO/RTO.'],
+      ['Capacity estimate', 'Estimate peak requests/sec, payload sizes, storage growth and concurrency.', 'Use assumptions and safety margin; validate with load tests.'],
+      ['Stateless compute', 'Keep request-serving instances replaceable.', 'Persist sessions/workflow state externally.'],
+      ['Load balancing', 'Distribute traffic and remove unhealthy instances.', 'Understand health checks and connection draining.'],
+      ['Caching', 'Reduce repeated reads and protect origin systems.', 'Define freshness and invalidation.'],
+      ['Partitioning/sharding', 'Distribute data or workload by key.', 'Choose key to avoid hotspots and cross-partition transactions.'],
+      ['Resilience', 'Timeouts, retries, circuit breakers, bulkheads and graceful degradation.', 'Retries need budgets and idempotency.'],
+      ['Observability', 'Metrics, structured logs and traces tied by correlation IDs.', 'Measure user-visible SLOs and error budgets.']
+    ],
+    examples: [
+      ['Design a job ingestion platform', '1. API validates and stores a job request.\n2. Outbox publishes JobSubmitted.\n3. Queue buffers bursts.\n4. Workers claim jobs with leases/idempotency.\n5. Results are persisted with status transitions.\n6. API exposes polling or webhooks.\n7. Metrics track queue age, failure rate and end-to-end latency.', 'Separate acceptance from execution so the API remains responsive during ingestion spikes.']],
+    production: 'Write an architecture decision record, draw request and data flows, identify single points of failure, calculate rough capacity, define SLOs, specify timeout/retry budgets, plan schema evolution, secure service identities and produce dashboards/runbooks before launch.',
+    pitfalls: ['Designing for hypothetical scale before measuring current constraints.', 'Ignoring hot keys, fan-out and database connection limits.', 'Using retries without idempotency or a retry budget.', 'Failing to define consistency and user-visible pending states.', 'No RPO/RTO or tested recovery plan.'],
+    tests: 'Run load, soak and failover tests; simulate dependency latency, queue backlog, database failover, worker crashes, duplicate messages and partial network partitions.',
+    questions: [['How do you approach a system design interview?', 'Clarify requirements, estimate load, define APIs/data model, sketch high-level components, deep-dive bottlenecks/failures/security, then state trade-offs and operational metrics.'], ['What is an SLO?', 'A measurable target for service reliability over a time window, such as a percentage of requests meeting a latency threshold.'], ['How do you scale a stateless API?', 'Add instances behind a load balancer, externalize state, tune connection pools, cache safe reads and scale dependencies based on measured bottlenecks.']]
+  },
 const fallback = {
   title: 'Advanced engineering study guide',
   intro: 'Master this subject by moving from its contract to its internal model, operational behavior and trade-offs. The original lesson gives the first explanation; this guide adds a repeatable method for studying the concept deeply.',
