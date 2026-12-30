@@ -125,7 +125,7 @@ export default function App({ curriculum }) {
       </section>}
 
       {tab === 'Curriculum' && <section className="page-content">
-        {activeLesson ? <LessonView lesson={activeLesson} done={!!state.done['l' + activeLesson.id]} onToggle={() => toggleDone('l' + activeLesson.id)} note={state.notes['l' + activeLesson.id] || ''} onNote={v => saveNote('l' + activeLesson.id, v)} onBack={() => setActiveLesson(null)} /> :
+        {activeLesson ? <LessonView lesson={activeLesson} lessons={lessons} days={days} topics={topics} done={!!state.done['l' + activeLesson.id]} onToggle={() => toggleDone('l' + activeLesson.id)} note={state.notes['l' + activeLesson.id] || ''} onNote={v => saveNote('l' + activeLesson.id, v)} onBack={() => setActiveLesson(null)} onOpen={openLesson} /> :
         <><div className="section-heading curriculum-heading"><div><span className="eyebrow">THE COMPLETE LEARNING LIBRARY</span><h2>Explore every concept</h2><p>Choose a track or search across the complete lesson library.</p></div><span className="count-pill">{filteredLessons.length} lessons</span></div>
           <div className="filter-row"><input className="search-input" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search concepts, examples, project use cases…" /><select value={selectedTopic} onChange={e => setSelectedTopic(Number(e.target.value))}><option value={-1}>All learning tracks</option>{topics.map((t,i) => <option value={i} key={i}>{t[0]}</option>)}</select></div>
           <div className="library-summary">
@@ -183,6 +183,55 @@ function Stat({ label, value, hint, mark }) {
 function PageIntro({ eyebrow, title, text }) {
   return <div className="page-intro"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2><p>{text}</p></div>
 }
-function LessonView({ lesson, done, onToggle, note, onNote, onBack }) {
-  return <div className="lesson-reader"><button className="text-button" onClick={onBack}>← Back to lessons</button><div className="reader-card"><span className="eyebrow">LESSON · CONCEPT GUIDE</span><h2>{lesson.name}</h2><h3>Definition</h3><p>{lesson.definition}</p><h3>Worked example</h3><pre>{lesson.example}</pre><h3>Real-world project use case</h3><p>{lesson.use}</p><div className="reader-actions"><button className="button" onClick={onToggle}>{done ? '✓ Completed' : 'Mark as completed'}</button><span>{done ? 'Saved to your progress' : 'Keep track of your learning'}</span></div><label className="note-label">Personal notes<textarea value={note} onChange={e => onNote(e.target.value)} placeholder="Write your own explanation or interview notes…" /></label></div></div>
+function LessonView({ lesson, lessons, days, topics, done, onToggle, note, onNote, onBack, onOpen }) {
+  const topicIndex = days[lesson.d]?.t ?? 0
+  const topic = topics[topicIndex] || ['Engineering', 'Reference guide', '']
+  const related = lessons.filter(item => item.id !== lesson.id && (days[item.d]?.t ?? 0) === topicIndex)
+  const topicGuides = {
+    Python: ['Object model and mutability', 'Built-in collections and method reference', 'Functions, scopes, decorators and closures', 'OOP, data classes and design patterns', 'Iterators, generators and context managers', 'Exceptions, modules, files and serialization', 'Typing, testing, memory and performance', 'Threads, processes, asyncio and concurrency'],
+    DSA: ['Complexity analysis and constraints', 'Arrays, strings, hashing and prefix sums', 'Two pointers and sliding windows', 'Stacks, queues, linked lists and deques', 'Trees, heaps, tries and priority queues', 'Graphs, BFS, DFS and topological sort', 'Sorting, binary search and selection', 'Greedy, recursion, backtracking and dynamic programming'],
+    FastAPI: ['HTTP, REST and API contract design', 'Routing, request validation and Pydantic', 'Dependency injection and middleware', 'Async execution and lifespan management', 'SQLAlchemy sessions and transactions', 'Authentication, authorization and security', 'Pagination, caching, rate limits and background workers', 'WebSockets, streaming, testing and deployment'],
+    SQL: ['Relational modelling and normalization', 'SELECT, filtering, sorting and pagination', 'Joins, subqueries, CTEs and set operations', 'Aggregations and window functions', 'Constraints, keys and referential integrity', 'Indexes, EXPLAIN and query optimization', 'Transactions, isolation, locks and deadlocks', 'Migrations, partitioning and production operations'],
+    NoSQL: ['Document and key-value data modelling', 'MongoDB CRUD, operators and projections', 'Aggregation pipelines and lookups', 'Indexes, explain plans and schema evolution', 'Redis strings, hashes, lists, sets and sorted sets', 'Caching patterns, TTL and invalidation', 'Replication, consistency and sharding', 'Transactions, durability and operational trade-offs'],
+    Microservices: ['Domain boundaries and service decomposition', 'API gateway and service discovery', 'Synchronous and asynchronous communication', 'Timeouts, retries, circuit breakers and bulkheads', 'Saga orchestration and compensation', 'Outbox, inbox and idempotent consumers', 'CQRS, read models and event sourcing trade-offs', 'Data ownership, contract evolution and deployment'],
+    'Distributed systems': ['CAP and consistency models', 'Replication, quorum and consensus', 'Partitioning, sharding and consistent hashing', 'Leader election and distributed coordination', 'Idempotency, delivery guarantees and deduplication', 'Distributed locks, leases and fencing tokens', 'Backpressure, load shedding and fault tolerance', 'Time, ordering, observability and recovery'],
+    Kafka: ['Broker, topic, partition and replication model', 'Producer keys, batching and acknowledgements', 'Consumer groups, offsets and rebalancing', 'Delivery semantics and idempotent processing', 'Retries, DLQ and poison-message handling', 'Retention, compaction and replay', 'Schema registry and compatibility', 'Transactions, monitoring and operations'],
+    AWS: ['IAM, roles, policies and account boundaries', 'S3 storage, lifecycle, encryption and access', 'Lambda runtime, triggers and concurrency', 'SQS, SNS and EventBridge messaging', 'Step Functions workflow orchestration', 'RDS, networking, VPC and security groups', 'API Gateway, CloudWatch and observability', 'Deployment, resilience, cost and Well-Architected'],
+    Docker: ['Images, layers and container lifecycle', 'Dockerfile instructions and build cache', 'Multi-stage builds and image optimization', 'Networking, DNS and port mapping', 'Volumes and persistent data', 'Compose and local multi-service environments', 'Health checks, signals and resource limits', 'Container security and production operations'],
+    Testing: ['Test pyramid and test design', 'Pytest discovery, assertions and fixtures', 'Parametrization, mocks and fakes', 'FastAPI and database integration tests', 'Contract and end-to-end tests', 'Coverage, mutation and regression testing', 'Load, performance and reliability testing', 'CI test automation and test data management'],
+    Security: ['Threat modelling and OWASP risks', 'Authentication, JWT, OAuth2 and OIDC', 'RBAC, ABAC and object-level authorization', 'Input validation and injection prevention', 'Secrets, encryption and key rotation', 'CORS, CSRF, cookies and browser security', 'API rate limits, audit and abuse prevention', 'Dependency, container and supply-chain security'],
+    Observability: ['Structured logs and correlation IDs', 'Metrics, counters, gauges and histograms', 'Distributed tracing and OpenTelemetry', 'SLIs, SLOs and error budgets', 'Dashboards and golden signals', 'Alert design and burn-rate monitoring', 'Sampling, retention and cardinality', 'Incident investigation and observability cost'],
+    Production: ['Linux processes, memory and networking', 'Debugging CPU, memory and latency', 'Incident response and root-cause analysis', 'CI/CD and release automation', 'Terraform and infrastructure as code', 'Canary, blue-green and rollback', 'Backups, RPO, RTO and disaster recovery', 'Runbooks, on-call and operational ownership'],
+    Leadership: ['Technical design documents and ADRs', 'Code review and engineering standards', 'Estimation and delivery planning', 'Mentoring and knowledge sharing', 'Stakeholder communication', 'Ownership, prioritization and decision-making']
+  }
+  const guide = topicGuides[topic[0]] || ['Core concepts and terminology', 'Architecture and implementation', 'Operational considerations', 'Testing and troubleshooting']
+  const exampleLines = (lesson.example || '').split('\n').filter(Boolean)
+  return <div className="reference-reader">
+    <div className="reference-toolbar"><button className="text-button" onClick={onBack}>← All {topic[0]} topics</button><a href={topic[2]} target="_blank" rel="noreferrer">Official documentation ↗</a></div>
+    <div className="reference-layout">
+      <aside className="reference-sidebar">
+        <span className="eyebrow">{topic[0].toUpperCase()} REFERENCE</span>
+        <strong>{related.length + 1} topic articles</strong>
+        <input className="reference-side-search" placeholder="Find a topic…" onChange={e => { const q=e.target.value.toLowerCase(); document.querySelectorAll('.reference-side-link').forEach(el => { el.hidden = !el.textContent.toLowerCase().includes(q) }) }} />
+        <button className="reference-side-link current" onClick={() => window.scrollTo({top:0,behavior:'smooth'})}>{lesson.name}</button>
+        {related.map(item => <button className="reference-side-link" key={item.id} onClick={() => onOpen(item)}>{item.name}</button>)}
+      </aside>
+      <article className="reference-article">
+        <div className="reference-kicker">{topic[0]} / Complete reference</div>
+        <h2>{lesson.name}</h2>
+        <p className="reference-lead">{lesson.definition}</p>
+        <div className="reference-meta"><span>{topic[1]}</span><span>Concept guide</span><span>{related.length + 1} articles in this stack</span></div>
+        <section className="reference-section"><h3>Concept and fundamentals</h3><p>{lesson.definition}</p><p>This concept should be understood in terms of its contract, supported operations, complexity or runtime behavior, and the failure cases that can occur when it is used in a real application. Always verify assumptions at the boundary where data enters your system.</p></section>
+        <section className="reference-section"><h3>Syntax and worked example</h3><p>Study the example line by line. Change the input, test an edge case, and observe how the result changes.</p><pre className="reference-code"><code>{lesson.example}</code></pre><div className="reference-code-actions"><button className="text-button" onClick={() => navigator.clipboard?.writeText(lesson.example || '')}>Copy example</button></div></section>
+        <section className="reference-section"><h3>How it is used in real projects</h3><p>{lesson.use}</p></section>
+        <section className="reference-section"><h3>Key areas in the {topic[0]} stack</h3><div className="reference-outline">{guide.map((item,i) => <div key={item}><span>{String(i+1).padStart(2,'0')}</span><strong>{item}</strong></div>)}</div></section>
+        <section className="reference-section"><h3>Implementation checklist</h3><ul><li>Understand input types, output shape and failure behavior.</li><li>Validate untrusted data and handle missing, empty and boundary values.</li><li>Consider performance, memory use and concurrent access where relevant.</li><li>Keep responsibilities isolated and make dependencies explicit.</li><li>Add tests for success, invalid input, retries and partial failure.</li><li>Expose useful logs and metrics without recording secrets or sensitive data.</li></ul></section>
+        <section className="reference-section"><h3>Common mistakes to avoid</h3><ul><li>Using the happy path as the only test case.</li><li>Ignoring timeouts, resource limits and cleanup.</li><li>Assuming retries are safe without idempotency.</li><li>Mixing validation, business rules and infrastructure code in one place.</li><li>Optimizing before measuring the actual bottleneck.</li></ul></section>
+        <section className="reference-section"><h3>Interview checkpoints</h3><ul><li>Explain the concept and the problem it solves.</li><li>Compare it with the closest alternative and justify the trade-off.</li><li>Describe its complexity, limitations or consistency guarantees.</li><li>Explain how you would test, monitor and troubleshoot it in production.</li></ul></section>
+        <section className="reference-section"><h3>Related {topic[0]} topics</h3><div className="related-topic-grid">{related.slice(0,12).map(item => <button key={item.id} onClick={() => onOpen(item)}>{item.name}<span>→</span></button>)}</div></section>
+        <div className="reader-actions"><button className="button" onClick={onToggle}>{done ? '✓ Completed' : 'Mark as completed'}</button><span>{done ? 'Saved to your progress' : 'Keep track of your learning'}</span></div>
+        <label className="note-label">Personal notes<textarea value={note} onChange={e => onNote(e.target.value)} placeholder="Write your explanation, code variations and interview notes…" /></label>
+      </article>
+    </div>
+  </div>
 }
