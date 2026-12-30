@@ -36,15 +36,14 @@ export default function App({ curriculum }) {
   useEffect(() => {
     if (!API) { setLoading(false); return }
     const headers = { 'X-User-Id': userId }
-    fetch(API + '/api/progress', { headers })
+    fetch(API + '/api/workspace', { headers })
       .then(r => { if (!r.ok) throw new Error('API unavailable'); return r.json() })
-      .then(async data => {
-        setState(current => ({ ...current, done: { ...current.done, ...(data.done || {}) } }))
-        const notesResponse = await fetch(API + '/api/notes', { headers })
-        if (notesResponse.ok) {
-          const notesData = await notesResponse.json()
-          setState(current => ({ ...current, notes: { ...current.notes, ...(notesData.notes || {}) } }))
-        }
+      .then(data => {
+        setState(current => ({
+          ...current,
+          done: { ...current.done, ...(data.done || {}) },
+          notes: { ...current.notes, ...(data.notes || {}) }
+        }))
         setApiStatus('connected')
       })
       .catch(() => setApiStatus('local'))
