@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PrepStack · Python Collections Lab</title><meta name="description" content="Python list and tuple guide with methods, examples, complexity, practice programs and beginner-to-advanced learning paths."><link rel="stylesheet" href="./style.css"><style>
+:root{--accent:#6757e8;--accent-soft:#f0edff;--deep:#171b35}
+body{background:#f5f6fb;color:#1b2340}header{position:sticky;top:0;z-index:5;background:#ffffffeb;backdrop-filter:blur(14px)}.top{gap:18px}.top nav{display:flex;gap:18px}.top nav a{height:auto}.page{max-width:1240px;margin:auto;padding:32px 22px 70px}.hero{background:radial-gradient(circle at 90% 20%,#8e83ff55,transparent 30%),linear-gradient(130deg,#171b35,#272953 60%,#4b3d91);color:white;border-radius:24px;padding:clamp(24px,5vw,54px);display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:center;min-height:260px}.hero h1{font-size:clamp(2rem,4vw,3.3rem);letter-spacing:-.05em;margin:12px 0}.hero p{color:#d8daf1;max-width:680px;line-height:1.7}.tag{display:inline-flex;border:1px solid #ffffff38;background:#ffffff12;border-radius:99px;padding:6px 11px;font-size:.82rem}.hero .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.statbox{border:1px solid #ffffff24;background:#ffffff0b;padding:17px;border-radius:15px}.statbox strong{display:block;font-size:1.45rem}.statbox span{color:#c6c9e8;font-size:.85rem}.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:25px 0}.toolbar input{flex:1;min-width:210px;border-radius:12px;padding:13px 16px;border:1px solid #dce0ee}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters button{border:1px solid #d9ddef;border-radius:999px;padding:9px 14px;background:white;font-weight:600;color:#5b6280}.filters button.active{background:var(--accent);color:white;border-color:var(--accent)}.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:22px;align-items:start}.side{position:sticky;top:96px;background:white;border:1px solid #e1e5f0;border-radius:18px;padding:17px}.side h3{font-size:1rem;margin-bottom:12px}.side a{display:block;padding:10px;border-radius:9px;color:#5d6480;font-size:.92rem}.side a:hover{background:var(--accent-soft);color:var(--accent)}.content{display:grid;gap:20px;min-width:0}.section{background:white;border:1px solid #e1e5f0;border-radius:18px;padding:clamp(18px,3vw,28px);scroll-margin-top:95px}.sectionhead{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}.sectionhead h2{font-size:1.55rem}.level{font-size:.78rem;font-weight:750;letter-spacing:.04em;text-transform:uppercase;border-radius:7px;padding:5px 9px;background:#e8f7ef;color:#19734b}.level.mid{background:#fff3df;color:#925900}.level.adv{background:#f0eaff;color:#6942c4}.section p{line-height:1.7;color:#59627c;margin:12px 0}.callout{border-left:4px solid var(--accent);background:#f5f3ff;padding:13px 16px;border-radius:0 10px 10px 0;color:#4b477a;margin:16px 0}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.subcard{border:1px solid #e7e9f3;border-radius:13px;padding:15px}.subcard h3{font-size:1rem;margin-bottom:8px}.subcard p{margin:6px 0}.codebox{background:#171d31;color:#e8edff;border-radius:13px;overflow:hidden;margin:14px 0}.codehead{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#222943;color:#b8c2e6;font-size:.82rem}.codehead button{color:white;border:1px solid #ffffff30;border-radius:7px;padding:5px 9px}.codebox pre{margin:0;padding:17px;white-space:pre;overflow:auto;font:13.5px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:#e8edff}.methodtable{width:100%;border-collapse:collapse;margin:12px 0;font-size:.93rem}.methodtable th,.methodtable td{text-align:left;padding:11px;border-bottom:1px solid #e9ebf3;vertical-align:top}.methodtable th{background:#f7f8fc;color:#505a79}.methodtable code{background:#f0edff;color:#5b45b8;padding:3px 5px;border-radius:5px}.program{border:1px solid #e4e7f2;border-radius:14px;padding:16px;margin:14px 0}.program h3{margin-bottom:5px}.program .meta{font-size:.82rem;color:#7b829b}.program details{margin:12px 0 0;background:#f7f8fc}.program summary{color:var(--accent)}.quiz{background:#f7f5ff;border:1px solid #e2dcff;border-radius:14px;padding:18px}.quiz button{display:block;text-align:left;width:100%;margin:8px 0;padding:11px;border:1px solid #deddf0;background:white;border-radius:9px}.quiz button:hover{border-color:var(--accent)}#feedback{font-weight:650;margin-top:10px}.hidden{display:none!important}.foot{color:#7c849c;text-align:center;margin-top:30px;font-size:.9rem}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;flex-wrap:wrap;gap:5px}.side h3{width:100%}.hero{grid-template-columns:1fr}.hero .stats{max-width:420px}}@media(max-width:600px){.page{padding:18px 12px 45px}.grid2{grid-template-columns:1fr}.sectionhead h2{font-size:1.3rem}.methodtable{display:block;overflow-x:auto;white-space:normal}.hero{border-radius:17px}.hero .stats{gap:8px}.statbox{padding:12px}}
+</style></head><body>
+<header><div class="frame top"><a class="brand" href="./index.html"><img src="./logo.svg" alt="" width="36" height="36">PrepStack</a><nav><a href="./index.html">Dashboard</a><a href="./complete-roadmap.html">Roadmap</a><a href="./all-in-one.html">All-in-One</a></nav><a class="secondary" href="#practice">Practice</a></div></header>
+<main class="page">
+<section class="hero"><div><span class="tag">PYTHON CORE · DATA STRUCTURES</span><h1>Lists & Tuples,<br>from first principles to mastery.</h1><p>Learn when to use each structure, every essential method, how operations behave, and how to solve practical problems. Study the concept, inspect the code, then attempt the exercises.</p></div><div class="stats"><div class="statbox"><strong>2</strong><span>Core sequence types</span></div><div class="statbox"><strong>Beginner → Expert</strong><span>Progressive learning path</span></div><div class="statbox"><strong>Methods + Big O</strong><span>Behavior and performance</span></div><div class="statbox"><strong>Programs</strong><span>Interview & project practice</span></div></div></section>
+<div class="toolbar"><input id="search" type="search" placeholder="Search concepts, methods, examples…"><div class="filters"><button class="active" data-filter="all">All levels</button><button data-filter="beginner">Beginner</button><button data-filter="intermediate">Intermediate</button><button data-filter="advanced">Advanced</button></div></div>
+<div class="layout"><aside class="side"><h3>On this page</h3><a href="#foundations">1 · Foundations</a><a href="#lists">2 · Lists</a><a href="#listmethods">3 · List methods</a><a href="#tuples">4 · Tuples</a><a href="#tuplemethods">5 · Tuple methods</a><a href="#complexity">6 · Complexity</a><a href="#patterns">7 · Patterns & pitfalls</a><a href="#programs">8 · Python programs</a><a href="#practice">9 · Quick quiz</a></aside>
+<div class="content">
+<section class="section lesson" id="foundations" data-level="beginner"><div class="sectionhead"><h2>01 · Foundations: sequence types</h2><span class="level">Beginner</span></div><p>A sequence is an ordered collection. Lists and tuples preserve item order, support indexing and slicing, and can contain values of mixed types. The key difference: <b>lists are mutable; tuples are immutable.</b></p><div class="grid2"><div class="subcard"><h3>List — mutable</h3><p>Use when the collection changes: append new rows, remove items, sort, or update elements.</p><div class="codebox"><div class="codehead">Example <button class="copy">Copy</button></div><pre>scores = [80, 92, 75]
+scores[0] = 88
+scores.append(95)
+print(scores)  # [88, 92, 75, 95]</pre></div></div><div class="subcard"><h3>Tuple — immutable</h3><p>Use for fixed grouping, records, return values, and values that should not be reassigned.</p><div class="codebox"><div class="codehead">Example <button class="copy">Copy</button></div><pre>point = (10, 20)
+x, y = point
+print(x, y)  # 10 20</pre></div></div></div><div class="callout"><b>Important nuance:</b> a tuple cannot replace its element reference, but it may contain a mutable object that itself changes.</div><div class="codebox"><div class="codehead">Tuple containing a list <button class="copy">Copy</button></div><pre>record = ("INV-7", ["new", "paid"])
+record[1].append("shipped")  # allowed
+# record[0] = "INV-8"        # TypeError</pre></div></section>
+<section class="section lesson" id="lists" data-level="beginner"><div class="sectionhead"><h2>02 · Lists: creating, accessing, updating</h2><span class="level">Beginner</span></div><p>Lists are dynamic arrays in CPython. They store references to objects and grow as elements are added. Indexing starts at zero; negative indices count from the end; slicing uses an exclusive stop.</p><div class="grid2"><div class="subcard"><h3>Creation patterns</h3><div class="codebox"><div class="codehead">Copy <button class="copy">Copy</button></div><pre>empty = []
+numbers = [1, 2, 3]
+mixed = [7, "Python", True]
+nested = [[1, 2], [3, 4]]
+from_range = list(range(5))
+repeated = ["x"] * 3
+one_item = [42]</pre></div></div><div class="subcard"><h3>Indexing & slicing</h3><div class="codebox"><div class="codehead">Copy <button class="copy">Copy</button></div><pre>a = [10, 20, 30, 40, 50]
+a[0]       # 10
+a[-1]      # 50
+a[1:4]     # [20, 30, 40]
+a[::2]     # [10, 30, 50]
+a[::-1]    # reversed copy
+a[1:3] = [7, 8, 9]  # slice update</pre></div></div></div><p>Use <code>in</code> for membership, <code>len()</code> for size, and <code>del</code> to remove an index or slice.</p></section>
+<section class="section lesson" id="listmethods" data-level="beginner"><div class="sectionhead"><h2>03 · List methods reference</h2><span class="level">Beginner → Intermediate</span></div><p>These methods mutate the list in-place unless explicitly described otherwise. Methods such as <code>sort()</code> return <code>None</code>; use <code>sorted()</code> when a new sorted list is required.</p><table class="methodtable"><thead><tr><th>Method</th><th>What it does</th><th>Example</th><th>Return</th></tr></thead><tbody>
+<tr><td><code>append(x)</code></td><td>Add one object at the end.</td><td><code>a.append(4)</code></td><td>None</td></tr><tr><td><code>extend(iterable)</code></td><td>Add each item from iterable.</td><td><code>a.extend([4,5])</code></td><td>None</td></tr><tr><td><code>insert(i,x)</code></td><td>Insert before index i.</td><td><code>a.insert(0,"start")</code></td><td>None</td></tr><tr><td><code>remove(x)</code></td><td>Remove first matching value; ValueError if absent.</td><td><code>a.remove(4)</code></td><td>None</td></tr><tr><td><code>pop([i])</code></td><td>Remove and return item (last by default); IndexError if empty.</td><td><code>last = a.pop()</code></td><td>Removed item</td></tr><tr><td><code>clear()</code></td><td>Remove all elements.</td><td><code>a.clear()</code></td><td>None</td></tr><tr><td><code>index(x[,start[,end]])</code></td><td>Index of first match; ValueError if absent.</td><td><code>a.index("x")</code></td><td>Integer</td></tr><tr><td><code>count(x)</code></td><td>Count equal values.</td><td><code>a.count(2)</code></td><td>Integer</td></tr><tr><td><code>sort(key=None, reverse=False)</code></td><td>Sort in-place; stable.</td><td><code>a.sort(reverse=True)</code></td><td>None</td></tr><tr><td><code>reverse()</code></td><td>Reverse in-place.</td><td><code>a.reverse()</code></td><td>None</td></tr><tr><td><code>copy()</code></td><td>Shallow copy (nested objects remain shared).</td><td><code>b = a.copy()</code></td><td>New list</td></tr></tbody></table><div class="codebox"><div class="codehead">Method differences · append vs extend <button class="copy">Copy</button></div><pre>a = [1, 2]
+a.append([3, 4])
+print(a)  # [1, 2, [3, 4]]
+
+b = [1, 2]
+b.extend([3, 4])
+print(b)  # [1, 2, 3, 4]</pre></div></section>
+<section class="section lesson" id="tuples" data-level="beginner"><div class="sectionhead"><h2>04 · Tuples: syntax, packing & unpacking</h2><span class="level">Beginner</span></div><p>Tuple literals use commas. Parentheses often group expressions, but the comma creates a tuple. A one-item tuple must include a trailing comma.</p><div class="grid2"><div class="subcard"><h3>Tuple creation</h3><div class="codebox"><div class="codehead">Copy <button class="copy">Copy</button></div><pre>empty = ()
+t = (1, 2, 3)
+also_tuple = 1, 2, 3
+single = (5,)
+not_tuple = (5)
+from_list = tuple([1, 2])</pre></div></div><div class="subcard"><h3>Unpacking & starred target</h3><div class="codebox"><div class="codehead">Copy <button class="copy">Copy</button></div><pre>name, age = ("Maya", 28)
+first, *middle, last = (1, 2, 3, 4, 5)
+print(first, middle, last)
+# 1 [2, 3, 4] 5
+
+a, b = b, a  # swap</pre></div></div></div><div class="callout">Tuple unpacking is common in loops over database rows, pairs from <code>enumerate()</code>, and key/value pairs from <code>dict.items()</code>.</div><div class="codebox"><div class="codehead">Practical unpacking <button class="copy">Copy</button></div><pre>users = [("Asha", "admin"), ("Ravi", "reader")]
+for username, role in users:
+    print(username, role)</pre></div></section>
+<section class="section lesson" id="tuplemethods" data-level="beginner"><div class="sectionhead"><h2>05 · Tuple methods & operations</h2><span class="level">Beginner → Intermediate</span></div><p>Tuples have only two built-in instance methods because their sequence contents cannot be modified in-place.</p><table class="methodtable"><thead><tr><th>Method</th><th>Behavior</th><th>Example</th></tr></thead><tbody><tr><td><code>count(x)</code></td><td>Count occurrences of x.</td><td><code>(1,2,1).count(1) # 2</code></td></tr><tr><td><code>index(x[,start[,end]])</code></td><td>Find first index; raises ValueError when absent.</td><td><code>("a","b").index("b") # 1</code></td></tr></tbody></table><p>Other useful tuple operations are built-ins/operators, not tuple methods:</p><div class="codebox"><div class="codehead">Operations <button class="copy">Copy</button></div><pre>t = (4, 2, 4)
+len(t)          # 3
+t[0]            # 4
+t[1:]           # (2, 4)
+4 in t          # True
+t + (9,)        # (4, 2, 4, 9)
+t * 2           # repeated tuple
+min(t), max(t), sum(t)
+sorted(t)       # returns list: [2, 4, 4]</pre></div></section>
+<section class="section lesson" id="complexity" data-level="intermediate"><div class="sectionhead"><h2>06 · Time complexity & memory</h2><span class="level mid">Intermediate</span></div><p>Complexity describes growth as collection size n increases. These are typical CPython list behaviors; exact implementation details can vary by Python implementation.</p><table class="methodtable"><thead><tr><th>Operation</th><th>Typical time</th><th>Reason / caveat</th></tr></thead><tbody><tr><td>Index <code>a[i]</code></td><td>O(1)</td><td>Direct array slot access.</td></tr><tr><td>Append at end</td><td>Amortized O(1)</td><td>Occasional resizing is O(n).</td></tr><tr><td>Pop last</td><td>O(1) amortized</td><td>Pop at arbitrary index shifts items.</td></tr><tr><td>Insert/remove near start</td><td>O(n)</td><td>Remaining references shift.</td></tr><tr><td>Membership / count / index</td><td>O(n)</td><td>May inspect every element.</td></tr><tr><td>Copy / slicing length k</td><td>O(k)</td><td>Creates a new list of references.</td></tr><tr><td>Sort</td><td>O(n log n)</td><td>Adaptive stable Timsort.</td></tr><tr><td>Tuple index / membership</td><td>O(n)</td><td>Sequential scan.</td></tr><tr><td>Tuple indexing</td><td>O(1)</td><td>Fixed sequence indexed directly.</td></tr></tbody></table><div class="callout"><b>Architect’s perspective:</b> choose a structure from its semantics first. Optimize only after profiling representative workloads. A tuple is not automatically the best choice solely because it is immutable.</div></section>
+<section class="section lesson" id="patterns" data-level="intermediate"><div class="sectionhead"><h2>07 · Patterns, pitfalls & senior-level notes</h2><span class="level mid">Intermediate → Advanced</span></div><div class="grid2"><div class="subcard"><h3>Aliasing vs copying</h3><div class="codebox"><div class="codehead">Copy <button class="copy">Copy</button></div><pre>a = [[1], [2]]
+alias = a
+shallow = a.copy()
+alias[0].append(9)
+print(a)       # [[1, 9], [2]]
+print(shallow) # [[1, 9], [2]]</pre></div><p>For independent nested state, use <code>copy.deepcopy()</code> thoughtfully; it can be expensive and unsuitable for resources.</p></div><div class="subcard"><h3>Dangerous repeated nested lists</h3><div class="codebox"><div class="codehead">Copy <button class="copy">Copy</button></div><pre>bad = [[0] * 3] * 2
+bad[0][0] = 7
+print(bad) # [[7,0,0],[7,0,0]]
+
+good = [[0] * 3 for _ in range(2)]</pre></div><p>Multiplication repeats references to the inner list; comprehension creates distinct rows.</p></div><div class="subcard"><h3>Mutate while iterating</h3><div class="codebox"><div class="codehead">Copy <button class="copy">Copy</button></div><pre># Prefer a filtered new collection
+values = [1, 2, 3, 4]
+values = [x for x in values if x % 2 == 0]</pre></div></div><div class="subcard"><h3>API / data engineering contracts</h3><p>Use tuples for fixed-shape internal records, list for JSON arrays and ordered collections that evolve. Validate external payloads at boundaries; type hints like <code>list[str]</code> and <code>tuple[str, int]</code> describe expected shapes but do not enforce them at runtime.</p></div></div></section>
+<section class="section lesson" id="programs" data-level="advanced"><div class="sectionhead"><h2>08 · Python programs: practice ladder</h2><span class="level adv">Beginner → Advanced</span></div><p>Try each problem before opening its solution. Solutions prioritize clarity; analyze the complexity and test edge cases.</p>
+<div class="program" data-search="sum list beginner"><h3>Program 1 · Sum and average</h3><div class="meta">Beginner · aggregation · O(n) time, O(1) extra space</div><p>Compute total and average safely for an empty input.</p><div class="codebox"><div class="codehead">Solution <button class="copy">Copy</button></div><pre>def summarize(numbers):
+    total = sum(numbers)
+    average = total / len(numbers) if numbers else 0
+    return total, average
+
+print(summarize([10, 20, 30]))  # (60, 20.0)
+print(summarize([]))            # (0, 0)</pre></div></div>
+<div class="program" data-search="remove duplicates list intermediate"><h3>Program 2 · Remove duplicates, preserve order</h3><div class="meta">Intermediate · set membership · O(n) average time, O(n) space</div><div class="codebox"><div class="codehead">Solution <button class="copy">Copy</button></div><pre>def unique_in_order(items):
+    seen = set()
+    result = []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            result.append(item)
+    return result
+
+print(unique_in_order([3, 1, 3, 2, 1]))
+# [3, 1, 2]</pre></div><p>Assumes elements are hashable. For unhashable nested values, use a different equality-based strategy.</p></div>
+<div class="program" data-search="second largest tuple list intermediate"><h3>Program 3 · Find the second distinct largest</h3><div class="meta">Intermediate · one pass · O(n) time, O(1) extra space</div><div class="codebox"><div class="codehead">Solution <button class="copy">Copy</button></div><pre>def second_largest(values):
+    largest = second = None
+    for x in values:
+        if largest is None or x > largest:
+            second, largest = largest, x
+        elif x != largest and (second is None or x > second):
+            second = x
+    return second
+
+print(second_largest([8, 8, 4, 6])) # 6
+print(second_largest([5, 5]))      # None</pre></div></div>
+<div class="program" data-search="rotate list advanced"><h3>Program 4 · Rotate a list right by k</h3><div class="meta">Advanced · slicing · O(n) time and space</div><div class="codebox"><div class="codehead">Solution <button class="copy">Copy</button></div><pre>def rotate_right(items, k):
+    if not items:
+        return []
+    k %= len(items)
+    return items[-k:] + items[:-k] if k else items[:]
+
+print(rotate_right([1, 2, 3, 4, 5], 2))
+# [4, 5, 1, 2, 3]</pre></div></div>
+<div class="program" data-search="flatten nested list recursion advanced"><h3>Program 5 · Flatten a nested list</h3><div class="meta">Advanced · recursion · O(n) output space; call stack depends on depth</div><div class="codebox"><div class="codehead">Solution <button class="copy">Copy</button></div><pre>def flatten(items):
+    result = []
+    for item in items:
+        if isinstance(item, list):
+            result.extend(flatten(item))
+        else:
+            result.append(item)
+    return result
+
+print(flatten([1, [2, [3, 4]], 5]))
+# [1, 2, 3, 4, 5]</pre></div><p>For untrusted or extremely deep structures, prefer an iterative stack and define cycle handling.</p></div>
+<div class="program" data-search="tuple records transform list advanced"><h3>Program 6 · Transform tuple records</h3><div class="meta">Advanced · unpacking + aggregation · O(n) time</div><div class="codebox"><div class="codehead">Solution <button class="copy">Copy</button></div><pre>rows = [("AP-1", 120), ("AP-2", 80), ("AP-1", 30)]
+totals = {}
+for sku, qty in rows:
+    totals[sku] = totals.get(sku, 0) + qty
+print(totals)  # {'AP-1': 150, 'AP-2': 80}</pre></div></div></section>
+<section class="section lesson" id="practice" data-level="beginner"><div class="sectionhead"><h2>09 · Quick quiz</h2><span class="level">Check understanding</span></div><div class="quiz"><b id="question">What does list.append([3, 4]) add to the list?</b><div id="answers"><button data-answer="0">Two separate elements, 3 and 4</button><button data-answer="1">One nested list object</button><button data-answer="2">It returns a new list</button></div><div id="feedback" role="status"></div><button id="next" class="secondary" style="display:none;margin-top:10px">Next question</button></div></section>
+</div></div><p class="foot">PrepStack · Python learning notes · Work from examples, then explain the trade-offs in your own words.</p></main>
+<script>
+const filters=[...document.querySelectorAll('[data-filter]')],lessons=[...document.querySelectorAll('.lesson')],search=document.querySelector('#search');let level='all';
+function apply(){const q=search.value.toLowerCase();lessons.forEach(el=>{const matchesLevel=level==='all'||el.dataset.level===level||el.dataset.level.includes(level);el.classList.toggle('hidden',!(matchesLevel&&el.innerText.toLowerCase().includes(q)))})}
+filters.forEach(b=>b.addEventListener('click',()=>{level=b.dataset.filter;filters.forEach(x=>x.classList.toggle('active',x===b));apply()}));search.addEventListener('input',apply);
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const pre=b.closest('.codebox').querySelector('pre');try{await navigator.clipboard.writeText(pre.innerText);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1200)}catch{b.textContent='Select code to copy'}}));
+const qs=[{q:'What does list.append([3, 4]) add?',a:['Two separate elements','One nested list object','It returns a new list'],c:1,e:'append adds its argument as one element; extend iterates the argument.'},{q:'Which creates a one-element tuple?',a:['(5)','(5,)','tuple(5)'],c:1,e:'The comma defines the tuple; parentheses alone do not.'},{q:'What is the typical complexity of list indexing by integer?',a:['O(1)','O(n)','O(log n)'],c:0,e:'Lists provide direct indexed access.'},{q:'Which tuple methods are available?',a:['append and pop','count and index','sort and reverse'],c:1,e:'Tuples expose count and index; they are immutable.'},{q:'What does list.sort() return?',a:['The sorted list','None (mutates in place)','A tuple'],c:1,e:'Use sorted(iterable) to obtain a new sorted list.'}];let qi=0;function showQ(){const q=qs[qi];document.querySelector('#question').textContent=q.q;const answers=document.querySelector('#answers');answers.innerHTML='';q.a.forEach((a,i)=>{const b=document.createElement('button');b.textContent=a;b.onclick=()=>{document.querySelectorAll('#answers button').forEach(x=>x.disabled=true);document.querySelector('#feedback').textContent=(i===q.c?'Correct. ':'Not quite. ')+q.e;document.querySelector('#next').style.display='inline-flex'};answers.append(b)});document.querySelector('#feedback').textContent='';document.querySelector('#next').style.display='none'}document.querySelector('#next').onclick=()=>{qi=(qi+1)%qs.length;showQ()};showQ();
+</script></body></html>
