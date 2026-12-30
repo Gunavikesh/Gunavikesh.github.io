@@ -192,7 +192,7 @@ function LessonView({ lesson, lessons, days, topics, done, onToggle, note, onNot
   const topic = topics[topicIndex] || ['Engineering', 'Reference guide', '']
   const related = lessons.filter(item => item.id !== lesson.id && (days[item.d]?.t ?? 0) === topicIndex)
   const sections = buildLessonSections(lesson, topic[0])
-  const toc = ['Overview', 'How it works', 'Core concepts', 'Practical example', 'Project application', 'Pitfalls', 'Interview preparation']
+  const toc = ['Overview', 'How it works', 'Core concepts', 'Practical example', 'Project application', 'Pitfalls', 'Interview preparation', 'Advanced reference']
   return <div className="lesson-knowledge">
     <div className="knowledge-toolbar">
       <button className="text-button" onClick={onBack}>← Back to {topic[0]}</button>
@@ -252,7 +252,7 @@ function LessonView({ lesson, lessons, days, topics, done, onToggle, note, onNot
       </article>
       <aside className="knowledge-toc">
         <strong>On this page</strong>
-        {toc.map((item,i)=><a key={item} href={'#lesson-'+['overview','how','core','example','project','pitfalls','interview'][i]}><span>{String(i+1).padStart(2,'0')}</span>{item}</a>)}
+        {toc.map((item,i)=><a key={item} href={'#lesson-'+['overview','how','core','example','project','pitfalls','interview','deep-reference'][i]}><span>{String(i+1).padStart(2,'0')}</span>{item}</a>)}
         <div className="knowledge-toc-progress"><strong>{related.length+1}</strong><span>lessons in this track</span><button onClick={onBack}>Browse chapter →</button></div>
       </aside>
     </div>
