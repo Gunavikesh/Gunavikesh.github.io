@@ -138,7 +138,7 @@ export default function App({ curriculum }) {
             <div className="library-concept-grid">{group.items.map(lesson => <button className="library-concept-card" key={lesson.id} onClick={() => openLesson(lesson)}>
               <span className="concept-arrow">↗</span><strong>{lesson.name}</strong><p>{lesson.definition}</p><div><span>{state.done['l' + lesson.id] ? '✓ Completed' : 'Open concept'}</span><b>→</b></div>
             </button>)}</div>
-          </section>)}</div>/>}
+          </section>)}</div></>}
       </section>}
 
       {tab === 'Code lab' && <section className="page-content"><PageIntro eyebrow="PRACTICE BY BUILDING" title="Coding challenge library" text="Work through the original PrepStack exercises, from fundamentals to production scenarios." /><div className="exercise-grid">{labs.map(lab => <article className="exercise-card" key={lab.id}><div className="exercise-meta"><span>{lab.tag}</span><span>{['Easy','Medium','Hard'][lab.l] || 'Challenge'}</span></div><h3>{lab.name}</h3><p>{lab.task}</p><pre>{lab.starter}</pre><div className="exercise-actions"><button className="text-button" onClick={() => navigator.clipboard?.writeText(lab.code)}>Copy reference solution ↗</button><button className="text-button" onClick={() => toggleDone('c' + lab.id)}>{state.done['c' + lab.id] ? '✓ Completed' : 'Mark complete'}</button></div></article>)}</div></section>}
