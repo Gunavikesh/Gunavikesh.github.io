@@ -128,7 +128,17 @@ export default function App({ curriculum }) {
         {activeLesson ? <LessonView lesson={activeLesson} done={!!state.done['l' + activeLesson.id]} onToggle={() => toggleDone('l' + activeLesson.id)} note={state.notes['l' + activeLesson.id] || ''} onNote={v => saveNote('l' + activeLesson.id, v)} onBack={() => setActiveLesson(null)} /> :
         <><div className="section-heading curriculum-heading"><div><span className="eyebrow">THE COMPLETE LEARNING LIBRARY</span><h2>Explore every concept</h2><p>Choose a track or search across the complete lesson library.</p></div><span className="count-pill">{filteredLessons.length} lessons</span></div>
           <div className="filter-row"><input className="search-input" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search concepts, examples, project use cases…" /><select value={selectedTopic} onChange={e => setSelectedTopic(Number(e.target.value))}><option value={-1}>All learning tracks</option>{topics.map((t,i) => <option value={i} key={i}>{t[0]}</option>)}</select></div>
-          <div className="lesson-layout"><div className="lesson-list">{filteredLessons.map(lesson => <button className="lesson-row" key={lesson.id} onClick={() => openLesson(lesson)}><span className="lesson-type">{state.done['l' + lesson.id] ? '✓' : '↗'}</span><span><strong>{lesson.name}</strong><small>{topics[days[lesson.d]?.t]?.[0]} · {days[lesson.d]?.name}</small></span><b>→</b></button>)}</div><aside className="lesson-aside"><span className="eyebrow">STUDY TIP</span><h3>Understand, then apply.</h3><p>Read the definition, walk through the example and connect the concept to a real backend project.</p><div className="aside-number">{filteredLessons.length}</div><small>matching lessons</small></aside></div></>}
+          <div className="library-summary">
+            <div><strong>{selectedTopic === -1 ? 'Complete engineering stack' : topics[selectedTopic]?.[0] + ' knowledge hub'}</strong><p>{selectedTopic === -1 ? 'Browse every available concept across all tracks. Select a track to focus its complete stack.' : 'All available concepts for this track are shown together. Browse by subject area, not by day or level.'}</p></div>
+            {selectedTopic !== -1 && <button className="text-button" onClick={() => setSelectedTopic(-1)}>← Show all tracks</button>}
+          </div>
+          {selectedTopic === -1 && <div className="library-track-picker">{topicProgress.map(item => <button key={item.index} className="library-track-chip" onClick={() => setSelectedTopic(item.index)}><span>{item.topic[0]}</span><small>{item.total} concepts</small></button>)}</div>}
+          <div className="library-groups">{groupLessonsByArea(filteredLessons, days, topics, selectedTopic).map(group => <section className="library-group" key={group.key}>
+            <div className="library-group-heading"><div><span className="eyebrow">{group.kicker}</span><h3>{group.title}</h3></div><span className="count-pill">{group.items.length} concepts</span></div>
+            <div className="library-concept-grid">{group.items.map(lesson => <button className="library-concept-card" key={lesson.id} onClick={() => openLesson(lesson)}>
+              <span className="concept-arrow">↗</span><strong>{lesson.name}</strong><p>{lesson.definition}</p><div><span>{state.done['l' + lesson.id] ? '✓ Completed' : 'Open concept'}</span><b>→</b></div>
+            </button>)}</div>
+          </section>)}</div>/>}
       </section>}
 
       {tab === 'Code lab' && <section className="page-content"><PageIntro eyebrow="PRACTICE BY BUILDING" title="Coding challenge library" text="Work through the original PrepStack exercises, from fundamentals to production scenarios." /><div className="exercise-grid">{labs.map(lab => <article className="exercise-card" key={lab.id}><div className="exercise-meta"><span>{lab.tag}</span><span>{['Easy','Medium','Hard'][lab.l] || 'Challenge'}</span></div><h3>{lab.name}</h3><p>{lab.task}</p><pre>{lab.starter}</pre><div className="exercise-actions"><button className="text-button" onClick={() => navigator.clipboard?.writeText(lab.code)}>Copy reference solution ↗</button><button className="text-button" onClick={() => toggleDone('c' + lab.id)}>{state.done['c' + lab.id] ? '✓ Completed' : 'Mark complete'}</button></div></article>)}</div></section>}
@@ -140,6 +150,31 @@ export default function App({ curriculum }) {
       {tab === 'Progress' && <section className="page-content"><PageIntro eyebrow="CONSISTENCY OVER INTENSITY" title="Your progress" text="Progress is tracked per lesson and synchronized to the API when configured." /><div className="progress-overview"><div className="progress-circle" style={{ '--progress': percent + '%' }}><strong>{percent}%</strong><small>complete</small></div><div><h2>{completed} completed activities</h2><p>Across {totalActivities} lessons, challenges and interview questions.</p><div className="progress-wide"><i style={{ width: percent + '%' }} /></div></div></div><div className="track-grid">{topicProgress.map(item => <div className="track-card" key={item.index}><h3>{item.topic[0]}</h3><p>{item.done} / {item.total} lessons</p><div className="track-meter"><i style={{ width: item.percent + '%' }} /></div></div>)}</div></section>}
     </main>
   </div>
+}
+
+function groupLessonsByArea(items, days, topics, selectedTopic) {
+  const areas = [
+    ['Python foundations', /interpreter|script|environment|pip|variable|dynamic typing|integer|float|decimal|arithmetic|operator|strings|bytes|unicode|boolean|none|truthiness|equality|identity|mutability|lists|tuples|dictionar|sets|conditionals|short-circuit|loops|range|enumerate|zip|comprehension|unpacking|pattern matching/i],
+    ['Functions and object-oriented Python', /function|return value|argument|scope|closure|lambda|map|filter|reduce|recursion|decorator|class|object|self|encapsulation|property|inheritance|polymorphism|composition|dependency injection|class method|static method|dataclass|enum|special method|operator overloading|mro|super|solid/i],
+    ['Python internals and advanced programming', /iterable|iterator|generator|yield|itertools|copy|reference|garbage|memory|descriptor|metaclass|context manager|gil|thread|process|async|await|concurr|parallel|typing|protocol|generic|performance|profil/i],
+    ['Data structures and algorithms', /array|string|hash|linked list|stack|queue|tree|graph|heap|trie|search|sort|recursion|dynamic programming|greedy|backtracking|complexity|big.?o|two pointer|sliding window/i],
+    ['APIs and backend development', /http|rest|api|fastapi|flask|pydantic|endpoint|middleware|dependency|routing|websocket|authentication|authorization|jwt|oauth|sqlalchemy|orm|request|response|pagination|rate limit/i],
+    ['Databases and data engineering', /sql|postgres|database|query|join|index|transaction|acid|lock|cte|window|mongodb|nosql|redis|document|aggregation|replication|shard|cache|etl|pipeline|airflow|data model/i],
+    ['Architecture and distributed systems', /microservice|distributed|system design|cap|consistency|consensus|replication|partition|saga|outbox|cqrs|event.?driven|message|kafka|producer|consumer|broker|queue|retry|dead.?letter|idempot/i],
+    ['Cloud, containers and DevOps', /aws|lambda|ec2|s3|rds|sqs|sns|step function|api gateway|iam|vpc|cloudwatch|docker|container|image|compose|kubernetes|terraform|ci.?cd|git|linux|deploy/i],
+    ['Quality, security and operations', /test|pytest|mock|fixture|coverage|security|owasp|secret|encrypt|injection|observab|logging|metric|tracing|opentelemetry|monitor|alert|incident|debug|production|reliability|resilien/i]
+  ];
+  const groups = new Map();
+  for (const lesson of items) {
+    const topicIndex = days[lesson.d]?.t ?? 0;
+    const area = areas.find(([name, pattern]) => pattern.test(lesson.name + ' ' + lesson.definition))?.[0] || 'Additional concepts';
+    const key = selectedTopic === -1 ? topics[topicIndex]?.[0] || 'Other' : area;
+    const title = selectedTopic === -1 ? key : area;
+    if (!groups.has(key)) groups.set(key, { key, title, kicker: selectedTopic === -1 ? 'LEARNING TRACK' : 'SUBJECT AREA', items: [] });
+    groups.get(key).items.push(lesson);
+  }
+  return [...groups.values()].map(group => ({...group, items: group.items.sort((x,y) => x.name.localeCompare(y.name))}))
+    .sort((x,y) => x.title.localeCompare(y.title));
 }
 
 function Stat({ label, value, hint, mark }) {
