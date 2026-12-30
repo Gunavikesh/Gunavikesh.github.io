@@ -393,7 +393,7 @@ function resolveReference(name) {
 
 export default function DeepLessonContent({ lesson }) {
   const reference = resolveReference(lesson?.name)
-  return <section className="deep-reference">
+  return <section className="deep-reference" id="lesson-deep-reference">
     <div className="deep-reference-heading">
       <span className="knowledge-section-label">EXTENDED TECHNICAL REFERENCE · BEGINNER TO ADVANCED</span>
       <h3>{reference.title}</h3>
