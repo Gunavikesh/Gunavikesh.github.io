@@ -52,3 +52,10 @@ The curriculum is loaded from the existing PrepStack JS data modules, preserving
 5. Re-run the **Build and deploy PrepStack** workflow, or push another change under `interview-prep/`.
 
 The workflow builds the React app and overlays the compiled files into the existing `/interview-prep/` path in the Pages artifact. The portfolio homepage and the existing standalone reference pages remain in the artifact.
+
+
+## Current deployment hand-off
+
+The React Pages workflow is committed at `.github/workflows/deploy-prepstack.yml`. It builds on pushes to `main` that touch `interview-prep/`. The initial run was cancelled while subsequent migration commits were arriving; the latest migration commit is ready for a fresh run.
+
+The hosting accounts are not connected to this workspace, so the Render service/database and GitHub Pages repository setting cannot be provisioned from here. Complete the one-time steps in the GitHub and Render dashboards above; then the workflow can publish the site. Do not treat a successful GitHub source commit as proof of a live deployment.
