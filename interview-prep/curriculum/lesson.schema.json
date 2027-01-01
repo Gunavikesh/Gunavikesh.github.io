@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gunavikesh.github.io/interview-prep/curriculum/lesson.schema.json",
+  "title": "PrepStack lesson (legacy-compatible v1)",
+  "description": "Versioned contract for existing lessons. The legacy numeric id is preserved as the permanent content identity.",
+  "type": "object",
+  "required": ["id", "d", "name", "definition", "example", "run", "use"],
+  "properties": {
+    "id": {"type": "integer", "minimum": 0, "description": "Stable legacy lesson identifier; never renumber existing lessons."},
+    "d": {"type": "integer", "minimum": 0, "description": "Zero-based reference to the existing study-day catalogue."},
+    "name": {"type": "string", "minLength": 1},
+    "definition": {"type": "string", "minLength": 1},
+    "example": {"type": "string"},
+    "run": {"type": "boolean", "description": "Whether the original lesson marks the example as runnable."},
+    "use": {"type": "string", "minLength": 1},
+    "contentVersion": {"type": "integer", "minimum": 1, "default": 1},
+    "sections": {
+      "type": "object",
+      "description": "Optional curated, lesson-specific learning sections; do not replace the legacy fields until all renderers support this contract.",
+      "properties": {
+        "overview": {"type": "string"},
+        "mechanics": {"type": "string"},
+        "syntax": {"type": "array", "items": {"type": "string"}},
+        "methods": {"type": "array", "items": {"type": "object", "required": ["name", "behavior"], "properties": {"name": {"type": "string"}, "behavior": {"type": "string"}, "complexity": {"type": "string"}, "example": {"type": "string"}}}},
+        "edgeCases": {"type": "array", "items": {"type": "string"}},
+        "productionUse": {"type": "array", "items": {"type": "string"}},
+        "interviewQuestions": {"type": "array", "items": {"type": "object", "required": ["question", "answer"], "properties": {"question": {"type": "string"}, "answer": {"type": "string"}}}}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,21 +1,37 @@
 import { useEffect, useMemo, useState } from 'react'
 import ReferencePages from './ReferencePages.jsx'
+import { getLessonContent } from './lessonContent.js'
+import MockInterview from './MockInterview.jsx'
+import AlgorithmVisualizer from './AlgorithmVisualizer.jsx'
+import PythonLab from './PythonLab.jsx'
+import { UserManager, WebStorageStateStore } from 'oidc-client-ts'
 
 const API = import.meta.env.VITE_API_URL || ''
-const USER_KEY = 'prepstack.browser-user'
-const getUserId = () => {
-  let id = localStorage.getItem(USER_KEY)
-  if (!id) { id = crypto.randomUUID(); localStorage.setItem(USER_KEY, id) }
-  return id
-}
-const userId = getUserId()
+const ACCESS_TOKEN_KEY = 'prepstack.access_token'
+const OIDC_AUTHORITY = import.meta.env.VITE_OIDC_AUTHORITY || ''
+const OIDC_CLIENT_ID = import.meta.env.VITE_OIDC_CLIENT_ID || ''
+const OIDC_AUDIENCE = import.meta.env.VITE_OIDC_AUDIENCE || ''
+const OIDC_REDIRECT_URI = import.meta.env.VITE_OIDC_REDIRECT_URI || new URL(import.meta.env.BASE_URL, window.location.origin).toString()
+const oidcManager = OIDC_AUTHORITY && OIDC_CLIENT_ID ? new UserManager({
+  authority: OIDC_AUTHORITY,
+  client_id: OIDC_CLIENT_ID,
+  redirect_uri: OIDC_REDIRECT_URI,
+  post_logout_redirect_uri: OIDC_REDIRECT_URI,
+  response_type: 'code',
+  scope: import.meta.env.VITE_OIDC_SCOPE || 'openid profile email',
+  extraQueryParams: OIDC_AUDIENCE ? { audience: OIDC_AUDIENCE } : undefined,
+  userStore: new WebStorageStateStore({ store: window.sessionStorage }),
+  stateStore: new WebStorageStateStore({ store: window.sessionStorage }),
+  automaticSilentRenew: false,
+  loadUserInfo: false
+}) : null
 const localKey = 'prepstack.react.progress.v1'
 const initialLocal = () => {
   try { return JSON.parse(localStorage.getItem(localKey) || '{"done":{},"notes":{}}') }
   catch { return { done: {}, notes: {} } }
 }
-const iconMap = { Dashboard:'⌂', Curriculum:'▦', 'Code lab':'⌘', Questions:'？', 'Study plan':'▤', Progress:'◷', Roadmap:'⌖', 'Python core lab':'Py', Complexity:'ƒ', 'All-in-one library':'▤', 'Classic workspace':'◫' }
-const workspacePages = ['Dashboard', 'Curriculum', 'Code lab', 'Questions', 'Study plan', 'Progress']
+const iconMap = { Dashboard:'⌂', Curriculum:'▦', 'Code lab':'⌘', Questions:'？', 'Study plan':'▤', Progress:'◷', Roadmap:'⌖', 'Python core lab':'Py', Complexity:'ƒ', 'All-in-one library':'▤', 'Classic workspace':'◫', 'Mock interview':'◎', 'Algorithm visualizer':'⌁' }
+const workspacePages = ['Dashboard', 'Curriculum', 'Code lab', 'Algorithm visualizer', 'Questions', 'Mock interview', 'Study plan', 'Progress']
 const referencePages = ['Roadmap', 'Python core lab', 'Complexity', 'All-in-one library', 'Classic workspace']
 
 export default function App({ curriculum }) {
@@ -27,17 +43,46 @@ export default function App({ curriculum }) {
   const [activeLesson, setActiveLesson] = useState(null)
   const [state, setState] = useState(initialLocal)
   const [apiStatus, setApiStatus] = useState('local')
+  const [accessToken, setAccessToken] = useState(() => sessionStorage.getItem(ACCESS_TOKEN_KEY) || '')
+  const [tokenDraft, setTokenDraft] = useState('')
   const [loading, setLoading] = useState(true)
+
+  function expireSession() {
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY)
+    if (oidcManager) oidcManager.removeUser().catch(() => {})
+    setAccessToken('')
+    setApiStatus('local')
+  }
 
   useEffect(() => {
     localStorage.setItem(localKey, JSON.stringify(state))
   }, [state])
 
   useEffect(() => {
-    if (!API) { setLoading(false); return }
-    const headers = { 'X-User-Id': userId }
-    fetch(API + '/api/workspace', { headers })
-      .then(r => { if (!r.ok) throw new Error('API unavailable'); return r.json() })
+    if (!oidcManager) return
+    let active = true
+    const params = new URLSearchParams(window.location.search)
+    const isCallback = params.has('code') || params.has('error')
+    const isSignoutCallback = params.has('state') && !isCallback
+    const resolveUser = isSignoutCallback
+      ? oidcManager.signoutRedirectCallback()
+      : isCallback ? oidcManager.signinRedirectCallback() : oidcManager.getUser()
+    resolveUser.then(user => {
+      if (active && user && !user.expired && user.access_token) setAccessToken(user.access_token)
+    }).catch(() => {
+      if (active) setApiStatus('local')
+    }).finally(() => {
+      if (active && (isCallback || isSignoutCallback)) window.history.replaceState({}, document.title, window.location.pathname + window.location.hash)
+    })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    if (!API || !accessToken) { setLoading(false); setApiStatus('local'); return }
+    sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
+    const headers = { Authorization: 'Bearer ' + accessToken }
+    fetch(API + '/api/v1/workspace', { headers })
+      .then(r => { if (r.status === 401) { expireSession(); throw new Error('Session expired') }; if (!r.ok) throw new Error('API unavailable'); return r.json() })
       .then(data => {
         setState(current => ({
           ...current,
@@ -48,10 +93,11 @@ export default function App({ curriculum }) {
       })
       .catch(() => setApiStatus('local'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [accessToken])
 
-  const completed = Object.keys(state.done).filter(k => state.done[k]).length
-  const totalActivities = lessons.length + labs.length + questions.length
+  const activityIds = useMemo(() => [...lessons.map(x => 'l' + x.id), ...labs.map(x => 'c' + x.id), ...questions.map(x => 'q' + x.id)], [lessons, labs, questions])
+  const completed = activityIds.filter(id => state.done[id]).length
+  const totalActivities = activityIds.length
   const percent = totalActivities ? Math.round(completed / totalActivities * 100) : 0
   const filteredLessons = useMemo(() => lessons.filter(item => {
     const topic = days[item.d]?.t ?? 0
@@ -62,13 +108,14 @@ export default function App({ curriculum }) {
   async function toggleDone(id) {
     const next = !state.done[id]
     setState(current => ({ ...current, done: { ...current.done, [id]: next } }))
-    if (API) {
+    if (API && accessToken) {
       try {
-        const response = await fetch(API + '/api/progress/' + encodeURIComponent(id), {
+        const response = await fetch(API + '/api/v1/progress/' + encodeURIComponent(id), {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'X-User-Id': userId },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
           body: JSON.stringify({ completed: next })
         })
+        if (response.status === 401) expireSession()
         if (!response.ok) throw new Error('Sync failed')
         setApiStatus('connected')
       } catch { setApiStatus('local') }
@@ -77,13 +124,15 @@ export default function App({ curriculum }) {
 
   async function saveNote(id, content) {
     setState(current => ({ ...current, notes: { ...current.notes, [id]: content } }))
-    if (API) {
+    if (API && accessToken) {
       try {
-        await fetch(API + '/api/notes/' + encodeURIComponent(id), {
+        const response = await fetch(API + '/api/v1/notes/' + encodeURIComponent(id), {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'X-User-Id': userId },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
           body: JSON.stringify({ content })
         })
+        if (response.status === 401) expireSession()
+        if (!response.ok) throw new Error('Note sync failed')
       } catch { setApiStatus('local') }
     }
   }
@@ -113,7 +162,7 @@ export default function App({ curriculum }) {
     </aside>
 
     <main className="main-area" id="top">
-      <header className="topbar"><div><span className="breadcrumb">LEARNING WORKSPACE</span><h1>{activeLesson ? activeLesson.name : tab}</h1></div><div className="top-actions"><span className="sync-label">{loading ? 'Connecting…' : apiStatus === 'connected' ? 'Synced' : 'Offline mode'}</span><div className="avatar">G</div></div></header>
+      <header className="topbar"><div><span className="breadcrumb">LEARNING WORKSPACE</span><h1>{activeLesson ? activeLesson.name : tab}</h1></div><div className="top-actions"><span className="sync-label">{loading ? 'Connecting…' : apiStatus === 'connected' ? 'Cloud sync' : API ? 'Local only · sign-in required' : 'Offline mode'}</span>{API && (oidcManager ? <div className="oidc-controls">{accessToken ? <><span>Account connected</span><button className="text-button" onClick={()=>{sessionStorage.removeItem(ACCESS_TOKEN_KEY);setAccessToken('');setApiStatus('local');oidcManager.signoutRedirect().catch(()=>oidcManager.removeUser())}}>Sign out</button></> : <button className="button oidc-signin" onClick={()=>oidcManager.signinRedirect()}>Sign in</button>}</div> : <div className="token-connect"><input aria-label="Identity provider access token" type="password" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)} placeholder={accessToken ? 'Access token connected' : 'Paste access token'} /><button className="text-button" onClick={()=>{setAccessToken(tokenDraft.trim());setTokenDraft('')}} disabled={!tokenDraft.trim()}>Connect</button>{accessToken && <button className="text-button" onClick={()=>{sessionStorage.removeItem(ACCESS_TOKEN_KEY);setAccessToken('');setApiStatus('local')}}>Disconnect</button>}</div>)}<div className="avatar">G</div></div></header>
       {tab === 'Dashboard' && <section className="page-content">
         <div className="welcome-panel"><div><span className="eyebrow">YOUR ENGINEERING GROWTH PLAN</span><h2>Build skills. Ship with confidence.</h2><p>A structured path from Python fundamentals to production-grade backend engineering.</p><button className="button light" onClick={() => setTab('Curriculum')}>Explore curriculum <b>↗</b></button></div><div className="welcome-orbit"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core">PS</div><span className="orbit-tag tag-a">PYTHON</span><span className="orbit-tag tag-b">CLOUD</span><span className="orbit-tag tag-c">SYSTEMS</span></div></div>
         <div className="stat-grid">
@@ -143,9 +192,13 @@ export default function App({ curriculum }) {
           </section>)}</div></>}
       </section>}
 
-      {tab === 'Code lab' && <section className="page-content"><PageIntro eyebrow="PRACTICE BY BUILDING" title="Coding challenge library" text="Work through the original PrepStack exercises, from fundamentals to production scenarios." /><div className="exercise-grid">{labs.map(lab => <article className="exercise-card" key={lab.id}><div className="exercise-meta"><span>{lab.tag}</span><span>{['Easy','Medium','Hard'][lab.l] || 'Challenge'}</span></div><h3>{lab.name}</h3><p>{lab.task}</p><pre>{lab.starter}</pre><div className="exercise-actions"><button className="text-button" onClick={() => navigator.clipboard?.writeText(lab.code)}>Copy reference solution ↗</button><button className="text-button" onClick={() => toggleDone('c' + lab.id)}>{state.done['c' + lab.id] ? '✓ Completed' : 'Mark complete'}</button></div></article>)}</div></section>}
+      {tab === 'Code lab' && <PythonLab labs={labs} done={state.done} onToggle={toggleDone} />}
 
       {tab === 'Questions' && <section className="page-content"><PageIntro eyebrow="INTERVIEW READINESS" title="Question bank" text="Review the full question bank and scenario-based explanations." /><div className="question-list">{questions.map((q,i) => <details className="question-card" key={q.id ?? i}><summary><span>Q{i + 1}</span>{q.q}</summary><p>{q.a}</p><button className="text-button" onClick={() => toggleDone('q' + q.id)}>{state.done['q' + q.id] ? '✓ Reviewed' : 'Mark as reviewed'}</button></details>)}</div></section>}
+
+      {tab === 'Algorithm visualizer' && <AlgorithmVisualizer />}
+
+      {tab === 'Mock interview' && <MockInterview questions={questions} days={days} topics={topics} reviewed={state.done} onReviewed={toggleDone} />}
 
       {tab === 'Study plan' && <section className="page-content"><PageIntro eyebrow="A STRUCTURED ROUTINE" title="30-day study plan" text="The original day-by-day schedule, with its topics, descriptions and checkpoints." /><div className="day-grid">{days.map((day,i) => <article className="day-card" key={i}><span>DAY {i + 1} · {topics[day.t]?.[0]}</span><h3>{day.name}</h3><p>{day.desc}</p><div className="day-questions">{day.qs?.length || 0} questions</div></article>)}</div></section>}
 
@@ -190,7 +243,7 @@ function LessonView({ lesson, lessons, days, topics, done, onToggle, note, onNot
   const topicIndex = days[lesson.d]?.t ?? 0
   const topic = topics[topicIndex] || ['Engineering', 'Reference guide', '']
   const related = lessons.filter(item => item.id !== lesson.id && (days[item.d]?.t ?? 0) === topicIndex)
-  const sections = buildLessonSections(lesson, topic[0])
+  const sections = getLessonContent(lesson, topic[0]) || buildLessonSections(lesson, topic[0])
   const toc = ['Overview', 'How it works', 'Core concepts', 'Practical example', 'Project application', 'Pitfalls', 'Interview preparation']
   return <div className="lesson-knowledge">
     <div className="knowledge-toolbar">

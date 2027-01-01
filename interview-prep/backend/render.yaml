@@ -10,7 +10,13 @@ services:
           name: prepstack-db
           property: connectionString
       - key: CORS_ORIGINS
-        value: https://gunavikesh.github.io,http://localhost:5173
+        value: https://gunavikesh.github.io
+      - key: JWT_ISSUER
+        sync: false
+      - key: JWT_AUDIENCE
+        value: prepstack-api
+      - key: JWT_JWKS_URL
+        sync: false
 
 databases:
   - name: prepstack-db
