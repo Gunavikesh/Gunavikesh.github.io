@@ -3,6 +3,7 @@ import ReferencePages from './ReferencePages.jsx'
 import { getLessonContent } from './lessonContent.js'
 import MockInterview from './MockInterview.jsx'
 import AlgorithmVisualizer from './AlgorithmVisualizer.jsx'
+import PythonLab from './PythonLab.jsx'
 
 const API = import.meta.env.VITE_API_URL || ''
 const ACCESS_TOKEN_KEY = 'prepstack.access_token'
@@ -144,7 +145,7 @@ export default function App({ curriculum }) {
           </section>)}</div></>}
       </section>}
 
-      {tab === 'Code lab' && <section className="page-content"><PageIntro eyebrow="PRACTICE BY BUILDING" title="Coding challenge library" text="Work through the original PrepStack exercises, from fundamentals to production scenarios." /><div className="exercise-grid">{labs.map(lab => <article className="exercise-card" key={lab.id}><div className="exercise-meta"><span>{lab.tag}</span><span>{['Easy','Medium','Hard'][lab.l] || 'Challenge'}</span></div><h3>{lab.name}</h3><p>{lab.task}</p><pre>{lab.starter}</pre><div className="exercise-actions"><button className="text-button" onClick={() => navigator.clipboard?.writeText(lab.code)}>Copy reference solution ↗</button><button className="text-button" onClick={() => toggleDone('c' + lab.id)}>{state.done['c' + lab.id] ? '✓ Completed' : 'Mark complete'}</button></div></article>)}</div></section>}
+      {tab === 'Code lab' && <PythonLab labs={labs} done={state.done} onToggle={toggleDone} />}
 
       {tab === 'Questions' && <section className="page-content"><PageIntro eyebrow="INTERVIEW READINESS" title="Question bank" text="Review the full question bank and scenario-based explanations." /><div className="question-list">{questions.map((q,i) => <details className="question-card" key={q.id ?? i}><summary><span>Q{i + 1}</span>{q.q}</summary><p>{q.a}</p><button className="text-button" onClick={() => toggleDone('q' + q.id)}>{state.done['q' + q.id] ? '✓ Reviewed' : 'Mark as reviewed'}</button></details>)}</div></section>}
 
