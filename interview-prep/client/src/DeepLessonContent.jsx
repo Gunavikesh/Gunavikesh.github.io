@@ -513,6 +513,50 @@ const references = [
     tests: 'Run load, soak and failover tests; simulate dependency latency, queue backlog, database failover, worker crashes, duplicate messages and partial network partitions.',
     questions: [['How do you approach a system design interview?', 'Clarify requirements, estimate load, define APIs/data model, sketch high-level components, deep-dive bottlenecks/failures/security, then state trade-offs and operational metrics.'], ['What is an SLO?', 'A measurable target for service reliability over a time window, such as a percentage of requests meeting a latency threshold.'], ['How do you scale a stateless API?', 'Add instances behind a load balancer, externalize state, tune connection pools, cache safe reads and scale dependencies based on measured bottlenecks.']]
   },
+  {
+    match: /pickl|serializ/i,
+    title: 'Python pickling and serialization — interview reference',
+    intro: 'Pickling converts a Python object graph into a byte stream. Unpickling reconstructs the object graph. This guide covers the four APIs, protocols, custom classes, multiprocessing, alternatives and the security boundary interviewers expect you to understand.',
+    mental: 'Pickle is Python object serialization, not simply text conversion. The stream records opcodes and references needed to reconstruct supported objects. It can preserve shared references and recursive object graphs. The pickle format is Python-specific; compatibility depends on protocol version, Python implementation/version and the availability of referenced classes and functions.',
+    syntax: 'import pickle\\n\\nrecord = {\"id\": 101, \"name\": \"Asha\"}\\npayload = pickle.dumps(record, protocol=pickle.HIGHEST_PROTOCOL)\\nrestored = pickle.loads(payload)\\n\\nwith open(\"record.pkl\", \"wb\") as file:\\n    pickle.dump(record, file)\\nwith open(\"record.pkl\", \"rb\") as file:\\n    loaded = pickle.load(file)',
+    operations: [
+      ['pickle.dump(obj, file)', 'Serialize obj and write the byte stream to a binary file-like object.', 'Use a file opened with wb.'],
+      ['pickle.dumps(obj)', 'Serialize obj and return bytes in memory.', 'Useful when an API/library expects bytes or for controlled IPC.'],
+      ['pickle.load(file)', 'Read a pickle stream from a binary file-like object and reconstruct the object.', 'Use a file opened with rb; only load trusted content.'],
+      ['pickle.loads(data)', 'Reconstruct an object from a bytes-like pickle stream.', 'Never pass untrusted network or user-supplied bytes.'],
+      ['protocol', 'Selects the pickle format capabilities and compatibility level.', 'pickle.HIGHEST_PROTOCOL selects the highest protocol supported by the running interpreter.'],
+      ['__getstate__ / __setstate__', 'Customize which instance state is saved and how it is restored.', 'Avoid serializing transient resources such as open sockets or database connections.']
+    ],
+    examples: [
+      ['Bytes round-trip', 'import pickle\\nvalue = {\"items\": [1, 2, 3], \"active\": True}\\nblob = pickle.dumps(value)\\ncopy = pickle.loads(blob)\\nassert copy == value\\nprint(type(blob))  # <class \\'bytes\\'>', 'dumps returns bytes; loads reconstructs the original Python value.'],
+      ['File round-trip', 'import pickle\\nsettings = {\"retries\": 3, \"timeout\": 10}\\nwith open(\"settings.pkl\", \"wb\") as f:\\n    pickle.dump(settings, f)\\nwith open(\"settings.pkl\", \"rb\") as f:\\n    restored = pickle.load(f)', 'dump/load work with binary file-like objects. The file extension is convention, not a requirement.'],
+      ['Custom class', 'class Employee:\\n    def __init__(self, name, salary):\\n        self.name = name\\n        self.salary = salary\\n\\n# Define Employee at module scope, then pickle.dump(employee, file)', 'The class definition must be importable when unpickling. Moving or renaming the module/class can break old pickle files.'],
+      ['Multiprocessing boundary', 'from multiprocessing import Pool\\n\\ndef square(value):\\n    return value * value\\n\\nif __name__ == \"__main__\":\\n    with Pool(4) as pool:\\n        print(pool.map(square, [1, 2, 3, 4]))', 'Multiprocessing commonly serializes task arguments and results. Under spawn, module-level functions and the main guard are especially important.']
+    ],
+    production: 'Use pickle only inside a trusted Python environment when Python object fidelity is useful, such as controlled local persistence, caches or multiprocessing. Do not use it as a public API format, long-term cross-language contract or untrusted upload format. For durable storage, version the data model, record the protocol/runtime assumptions, test restore compatibility and plan migrations. Prefer JSON for interoperable API payloads and explicit schemas for long-lived contracts.',
+    pitfalls: [
+      'Unpickling untrusted bytes can execute arbitrary code. Treat every pickle file as executable input and load only from trusted, integrity-protected sources.',
+      'A class may fail to unpickle after its module path or class name changes.',
+      'Lambdas, nested functions, generators, open file handles, sockets, locks and live database connections are generally not picklable with the standard module.',
+      'Pickle is Python-specific and is not a safe interchange format between unrelated services or languages.',
+      'A successful pickle round-trip does not guarantee compatibility across future application versions.',
+      'Pickle protocol compatibility and Python object compatibility are separate concerns; test both.'
+    ],
+    tests: 'Test round-trips for supported built-in types and custom classes; empty and nested structures; shared references/cycles where relevant; old-version fixtures; missing/renamed class modules; corrupted/truncated bytes; and rejection of untrusted inputs at the application boundary. Never test malicious payloads by loading them in a production interpreter.',
+    questions: [
+      ['What is pickling and unpickling?', 'Pickling serializes a Python object graph into a byte stream. Unpickling reconstructs Python objects from that stream.'],
+      ['What is the difference between dump and dumps?', 'dump(obj, file) writes the pickle stream to a binary file-like object. dumps(obj) returns the serialized bytes in memory.'],
+      ['What is the difference between load and loads?', 'load(file) reads from a binary file-like object. loads(data) reads from bytes or another supported bytes-like object.'],
+      ['Why must pickle files be opened in binary mode?', 'Pickle produces and consumes bytes, so use wb when writing and rb when reading.'],
+      ['Is pickle secure?', 'No. Unpickling untrusted data can execute arbitrary code. Only load data from trusted, integrity-protected sources.'],
+      ['Pickle vs JSON?', 'Pickle supports many Python-specific object types and object graphs but is Python-specific and unsafe for untrusted input. JSON is text-based, interoperable and better suited to APIs, but supports a smaller set of native data types.'],
+      ['Can custom class instances be pickled?', 'Usually yes, when the class is importable at unpickling time. The module and qualified class name must remain resolvable; instance state can be customized with supported state hooks.'],
+      ['Why does multiprocessing use pickle?', 'Process boundaries have separate memory spaces. Arguments and results often need serialization so they can be transferred between parent and worker processes.'],
+      ['Why might a lambda or nested function fail to pickle?', 'The standard pickle module generally serializes functions by qualified module reference, not by capturing their code and closure. Lambdas and local functions usually do not have a stable importable reference.'],
+      ['What is a pickle protocol?', 'A version of the pickle binary format that defines available opcodes and serialization capabilities. Choose a protocol compatible with the Python runtimes that must read the data.'],
+      ['How would you safely persist objects long term?', 'Prefer a versioned schema such as JSON or a database model for durable contracts. If pickle is required, restrict access, verify integrity, pin compatibility expectations and test migrations and restores.']
+    ]
+  },
 const fallback = {
   title: 'Advanced engineering study guide',
   intro: 'Master this subject by moving from its contract to its internal model, operational behavior and trade-offs. The original lesson gives the first explanation; this guide adds a repeatable method for studying the concept deeply.',
