@@ -53,8 +53,7 @@
       ],
       "optionalClientScopes": [
         "address",
-        "phone",
-        "offline_access"
+        "phone"
       ]
     }
   ],
@@ -81,5 +80,7 @@
         }
       ]
     }
-  ]
+  ],
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0
 }
