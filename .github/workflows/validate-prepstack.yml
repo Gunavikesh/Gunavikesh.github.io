@@ -32,6 +32,18 @@ jobs:
         working-directory: interview-prep/client
         run: npm run build
 
+  identity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Keycloak realm security contract
+        run: python keycloak/validate_realm.py
+      - name: Validate Keycloak Compose configuration
+        run: docker compose --env-file keycloak/.env.keycloak.example -f keycloak/docker-compose.yml config --quiet
+
   backend:
     runs-on: ubuntu-latest
     defaults:
