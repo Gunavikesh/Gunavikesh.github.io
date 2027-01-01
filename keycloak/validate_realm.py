@@ -11,6 +11,8 @@ assert realm["enabled"] is True
 assert realm["registrationAllowed"] is False
 assert realm["bruteForceProtected"] is True
 assert 60 <= realm["accessTokenLifespan"] <= 600
+assert realm["revokeRefreshToken"] is True
+assert realm["refreshTokenMaxReuse"] == 0
 
 client = next(item for item in realm["clients"] if item["clientId"] == "prepstack-web")
 assert client["enabled"] is True
@@ -23,6 +25,7 @@ assert client["attributes"]["pkce.code.challenge.method"] == "S256"
 assert client["redirectUris"] == ["https://gunavikesh.github.io/interview-prep/"]
 assert client["webOrigins"] == ["https://gunavikesh.github.io"]
 assert "prepstack-api" in client["defaultClientScopes"]
+assert "offline_access" not in client.get("optionalClientScopes", [])
 
 scope = next(item for item in realm["clientScopes"] if item["name"] == "prepstack-api")
 mapper = next(item for item in scope["protocolMappers"] if item["name"] == "prepstack-api-audience")
