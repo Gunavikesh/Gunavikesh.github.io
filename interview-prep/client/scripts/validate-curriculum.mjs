@@ -63,7 +63,7 @@ const report = {
   schemaVersion: 1,
   generatedAt: new Date().toISOString(),
   counts: { topics: topics.length, studyDays: days.length, lessons: lessons.length,
-    interviewQuestions: questions.length, labs: (labSource.match(/\bid\s*:/g) || []).length,
+    interviewQuestions: questions.length, labs: labs.length,
     curatedLessonGuides: covered, legacyFallbackLessons: lessons.length - covered },
   integrity: { uniqueLessonIds: new Set(lessonIds).size, uniqueQuestionIds: new Set(questionIds).size,
     lessonsWithValidDay: lessons.filter(x => Number.isInteger(x.d) && !!days[x.d]).length,
