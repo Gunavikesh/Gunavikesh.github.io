@@ -4,9 +4,25 @@ import { getLessonContent } from './lessonContent.js'
 import MockInterview from './MockInterview.jsx'
 import AlgorithmVisualizer from './AlgorithmVisualizer.jsx'
 import PythonLab from './PythonLab.jsx'
+import { UserManager, WebStorageStateStore } from 'oidc-client-ts'
 
 const API = import.meta.env.VITE_API_URL || ''
 const ACCESS_TOKEN_KEY = 'prepstack.access_token'
+const OIDC_AUTHORITY = import.meta.env.VITE_OIDC_AUTHORITY || ''
+const OIDC_CLIENT_ID = import.meta.env.VITE_OIDC_CLIENT_ID || ''
+const OIDC_REDIRECT_URI = import.meta.env.VITE_OIDC_REDIRECT_URI || new URL(import.meta.env.BASE_URL, window.location.origin).toString()
+const oidcManager = OIDC_AUTHORITY && OIDC_CLIENT_ID ? new UserManager({
+  authority: OIDC_AUTHORITY,
+  client_id: OIDC_CLIENT_ID,
+  redirect_uri: OIDC_REDIRECT_URI,
+  post_logout_redirect_uri: OIDC_REDIRECT_URI,
+  response_type: 'code',
+  scope: import.meta.env.VITE_OIDC_SCOPE || 'openid profile email',
+  userStore: new WebStorageStateStore({ store: window.sessionStorage }),
+  stateStore: new WebStorageStateStore({ store: window.sessionStorage }),
+  automaticSilentRenew: false,
+  loadUserInfo: false
+}) : null
 const localKey = 'prepstack.react.progress.v1'
 const initialLocal = () => {
   try { return JSON.parse(localStorage.getItem(localKey) || '{"done":{},"notes":{}}') }
@@ -32,6 +48,22 @@ export default function App({ curriculum }) {
   useEffect(() => {
     localStorage.setItem(localKey, JSON.stringify(state))
   }, [state])
+
+  useEffect(() => {
+    if (!oidcManager) return
+    let active = true
+    const params = new URLSearchParams(window.location.search)
+    const isCallback = params.has('code') || params.has('error')
+    const resolveUser = isCallback ? oidcManager.signinRedirectCallback() : oidcManager.getUser()
+    resolveUser.then(user => {
+      if (active && user && !user.expired && user.access_token) setAccessToken(user.access_token)
+    }).catch(() => {
+      if (active) setApiStatus('local')
+    }).finally(() => {
+      if (active && isCallback) window.history.replaceState({}, document.title, window.location.pathname + window.location.hash)
+    })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     if (!API || !accessToken) { setLoading(false); setApiStatus('local'); return }
@@ -115,7 +147,7 @@ export default function App({ curriculum }) {
     </aside>
 
     <main className="main-area" id="top">
-      <header className="topbar"><div><span className="breadcrumb">LEARNING WORKSPACE</span><h1>{activeLesson ? activeLesson.name : tab}</h1></div><div className="top-actions"><span className="sync-label">{loading ? 'Connecting…' : apiStatus === 'connected' ? 'Cloud sync' : API ? 'Local only · sign-in required' : 'Offline mode'}</span>{API && <div className="token-connect"><input aria-label="Identity provider access token" type="password" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)} placeholder={accessToken ? 'Access token connected' : 'Paste access token'} /><button className="text-button" onClick={()=>{setAccessToken(tokenDraft.trim());setTokenDraft('')}} disabled={!tokenDraft.trim()}>Connect</button>{accessToken && <button className="text-button" onClick={()=>{sessionStorage.removeItem(ACCESS_TOKEN_KEY);setAccessToken('');setApiStatus('local')}}>Disconnect</button>}</div>}<div className="avatar">G</div></div></header>
+      <header className="topbar"><div><span className="breadcrumb">LEARNING WORKSPACE</span><h1>{activeLesson ? activeLesson.name : tab}</h1></div><div className="top-actions"><span className="sync-label">{loading ? 'Connecting…' : apiStatus === 'connected' ? 'Cloud sync' : API ? 'Local only · sign-in required' : 'Offline mode'}</span>{API && (oidcManager ? <div className="oidc-controls">{accessToken ? <><span>Account connected</span><button className="text-button" onClick={()=>{oidcManager.removeUser();sessionStorage.removeItem(ACCESS_TOKEN_KEY);setAccessToken('');setApiStatus('local')}}>Sign out</button></> : <button className="button oidc-signin" onClick={()=>oidcManager.signinRedirect()}>Sign in</button>}</div> : <div className="token-connect"><input aria-label="Identity provider access token" type="password" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)} placeholder={accessToken ? 'Access token connected' : 'Paste access token'} /><button className="text-button" onClick={()=>{setAccessToken(tokenDraft.trim());setTokenDraft('')}} disabled={!tokenDraft.trim()}>Connect</button>{accessToken && <button className="text-button" onClick={()=>{sessionStorage.removeItem(ACCESS_TOKEN_KEY);setAccessToken('');setApiStatus('local')}}>Disconnect</button>}</div>)}<div className="avatar">G</div></div></header>
       {tab === 'Dashboard' && <section className="page-content">
         <div className="welcome-panel"><div><span className="eyebrow">YOUR ENGINEERING GROWTH PLAN</span><h2>Build skills. Ship with confidence.</h2><p>A structured path from Python fundamentals to production-grade backend engineering.</p><button className="button light" onClick={() => setTab('Curriculum')}>Explore curriculum <b>↗</b></button></div><div className="welcome-orbit"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core">PS</div><span className="orbit-tag tag-a">PYTHON</span><span className="orbit-tag tag-b">CLOUD</span><span className="orbit-tag tag-c">SYSTEMS</span></div></div>
         <div className="stat-grid">
