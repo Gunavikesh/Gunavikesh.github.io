@@ -3,7 +3,7 @@
 **Repository:** `Gunavikesh/Gunavikesh.github.io`  
 **Audit branch:** `prepstack/phase-1-architecture-audit`  
 **Audited:** 2027-01-01  
-**Scope:** Read-only repository inspection. No existing lesson or application file was modified during the audit.
+**Scope:** Read-only repository inspection followed by additive tooling/documentation changes. Existing lesson and application source files were not rewritten.
 
 ## Executive summary
 
@@ -22,7 +22,7 @@ The current repository contains:
 
 ### 1.1 Published learning application
 
-The current learning entry point is `interview-prep/index.html`. It loads the classic application scripts in this order:
+The checked-in `interview-prep/index.html` is the classic application entry point and loads the following scripts in this order:
 
 1. `course.js`
 2. `labs.js`
@@ -31,7 +31,7 @@ The current learning entry point is `interview-prep/index.html`. It loads the cl
 5. `project.js`
 6. `app.js`
 
-The user interface is rendered by the vanilla JavaScript application in `app.js`. The existing workspace includes dashboard, study plan, lesson library, question bank, code labs, notes, bookmarks/review flags, and progress state. Browser persistence uses localStorage with the key `prepstack.v1`.
+The classic user interface is rendered by the vanilla JavaScript application in `app.js`. The repository's GitHub Pages workflow, however, builds the React/Vite client and copies its `dist` output over `_site/interview-prep/` for deployment. Therefore the checked-in classic page is a legacy/fallback implementation, while the current Pages deployment is intended to serve the React build. The classic workspace includes dashboard, study plan, lesson library, question bank, code labs, notes, bookmarks/review flags, and browser persistence using `prepstack.v1`.
 
 **Implication:** The classic application is the compatibility baseline. Existing routes, IDs, content and local progress must be preserved while new capabilities are introduced.
 
@@ -54,7 +54,7 @@ A separate React 19 + Vite application exists at `interview-prep/client/`. Its s
 
 The client copies `course.js`, `labs.js` and `lessons.js` into `public/curriculum/` during dev/build. Its Vite base path is `/interview-prep/`.
 
-The React client is not loaded by the current published `interview-prep/index.html`, which still loads the classic scripts directly.
+The React client is the deployment artifact selected by `.github/workflows/deploy-prepstack.yml`; the checked-in `interview-prep/index.html` remains the classic fallback page.
 
 **Implication:** The React client is a parallel implementation, not yet the production entry point. Migration must be deliberate and tested against the deployed static route before changing the entry point.
 
