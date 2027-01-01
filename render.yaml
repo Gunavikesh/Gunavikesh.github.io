@@ -2,13 +2,12 @@ services:
   - type: web
     name: prepstack-api
     runtime: docker
+    plan: free
     dockerfilePath: ./interview-prep/backend/Dockerfile
     healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: prepstack-db
-          property: connectionString
+        sync: false
       - key: CORS_ORIGINS
         value: https://gunavikesh.github.io
       - key: JWT_ISSUER
@@ -17,8 +16,5 @@ services:
         value: prepstack-api
       - key: JWT_JWKS_URL
         sync: false
-
-databases:
-  - name: prepstack-db
-    databaseName: prepstack
-    user: prepstack
+      - key: PREPSTACK_AUTO_CREATE_SCHEMA
+        value: "false"
