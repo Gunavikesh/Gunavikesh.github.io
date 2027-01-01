@@ -41,13 +41,13 @@ def client(monkeypatch):
     engine.dispose()
 
 
-def make_token(subject: str, expired: bool = False) -> str:
+def make_token(subject: str, expired: bool = False, issuer: str = 'https://issuer.example.test/', audience: str = 'prepstack-api') -> str:
     now = datetime.now(timezone.utc)
     return jwt.encode(
         {
             "sub": subject,
-            "iss": "https://issuer.example.test/",
-            "aud": "prepstack-api",
+            "iss": issuer,
+            "aud": audience,
             "iat": now,
             "exp": now - timedelta(minutes=1) if expired else now + timedelta(minutes=10),
         },
@@ -75,7 +75,7 @@ def test_expired_token_is_rejected(client):
 
 
 def test_progress_and_notes_are_scoped_to_verified_subject(client):
-    alice = {"Authorization": f"Bearer {make_token('alice')}"}
+    alice = {"Authorization": f"Bearer {make_token('alice')}", "X-User-Id": "victim"}
     bob = {"Authorization": f"Bearer {make_token('bob')}"}
     saved = client.put("/api/v1/progress/l42", json={"completed": True}, headers=alice)
     assert saved.status_code == 200
@@ -92,3 +92,22 @@ def test_note_length_is_bounded(client):
     headers = {"Authorization": f"Bearer {make_token('alice')}"}
     response = client.put("/api/v1/notes/l1", json={"content": "x" * 20001}, headers=headers)
     assert response.status_code == 422
+
+
+def test_wrong_issuer_is_rejected(client):
+    token = make_token('alice', issuer='https://attacker.example.test/')
+    response = client.get("/api/v1/workspace", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+
+
+def test_wrong_audience_is_rejected(client):
+    token = make_token('alice', audience='another-api')
+    response = client.get("/api/v1/workspace", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+
+
+def test_authentication_fails_closed_when_provider_is_not_configured(client, monkeypatch):
+    monkeypatch.delenv("JWT_HS256_SECRET", raising=False)
+    monkeypatch.delenv("JWT_JWKS_URL", raising=False)
+    response = client.get("/api/v1/workspace", headers={"Authorization": f"Bearer {make_token('alice')}"})
+    assert response.status_code == 503
