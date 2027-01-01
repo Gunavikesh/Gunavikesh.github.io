@@ -168,3 +168,7 @@
 .lab-hints ul{padding-left:18px}
 .lab-hints code{font:10px ui-monospace,monospace}
 @media(max-width:650px){.lab-toolbar{grid-template-columns:1fr}.lab-count{padding:0}.lab-actions{gap:10px}.lab-editor{min-height:240px}}
+
+.oidc-controls{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.oidc-controls>span{font-size:10px;color:#8ed8bc}
+.oidc-signin{padding:8px 12px;font-size:10px}
