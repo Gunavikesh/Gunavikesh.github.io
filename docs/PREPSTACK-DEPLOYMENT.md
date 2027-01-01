@@ -40,11 +40,32 @@ alembic upgrade head
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-## Identity-provider integration
+## Identity-provider integration: self-hosted Keycloak
 
-The API does not accept `X-User-Id` as identity. It derives the workspace owner from the verified JWT `sub` claim and checks signature, expiry, issuer and audience.
+A production-ready Keycloak + PostgreSQL Compose stack and importable realm are provided in [keycloak/](../keycloak/README.md). The realm configures a public OIDC client using Authorization Code + PKCE S256, exact GitHub Pages redirect/origin allowlists, a five-minute access token, brute-force protection, disabled public registration, disabled implicit/direct-grant flows, and the prepstack-api audience mapper.
 
-The React client now supports the standard OIDC Authorization Code + PKCE redirect/callback flow through `oidc-client-ts`. Configure `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`, `VITE_OIDC_REDIRECT_URI`, `VITE_OIDC_SCOPE` and, when required by the provider, `VITE_OIDC_AUDIENCE` in the GitHub Pages build environment. Register the exact redirect URI with the identity provider. The access token is held in session storage for the browser tab; automatic silent renewal is intentionally disabled, so an expired session requires a new sign-in. If OIDC is not configured, a manual short-lived bearer-token connection control remains available for testing. Never put a client secret or long-lived refresh token in the frontend.
+Deploy Keycloak on a host with a stable DNS name and HTTPS reverse proxy. Keep the Keycloak HTTP port private and PostgreSQL inaccessible from the public internet. Copy keycloak/.env.keycloak.example to keycloak/.env.keycloak, replace both passwords with independent random secrets, set KC_HOSTNAME to the public HTTPS origin, then run:
+
+```bash
+docker compose --env-file keycloak/.env.keycloak -f keycloak/docker-compose.yml up -d
+```
+
+For an identity hostname of https://auth.your-domain.example, set the following values.
+
+GitHub Pages build variables:
+- VITE_OIDC_AUTHORITY=https://auth.your-domain.example/realms/prepstack
+- VITE_OIDC_CLIENT_ID=prepstack-web
+- VITE_OIDC_REDIRECT_URI=https://gunavikesh.github.io/interview-prep/
+- VITE_OIDC_SCOPE=openid profile email
+- Leave VITE_OIDC_AUDIENCE empty; the Keycloak realm adds the API audience through its default client scope.
+
+API environment:
+- JWT_ISSUER=https://auth.your-domain.example/realms/prepstack
+- JWT_AUDIENCE=prepstack-api
+- JWT_JWKS_URL=https://auth.your-domain.example/realms/prepstack/protocol/openid-connect/certs
+- CORS_ORIGINS=https://gunavikesh.github.io
+
+Register the exact callback and web origin in Keycloak. Never create a browser client secret or place server secrets in Vite variables. The API validates the token signature, expiry, issuer, audience and subject from Keycloak's JWKS. It does not trust X-User-Id. Do not enable cloud sync until the sign-in and two-user isolation smoke tests pass. The static learning portal continues to support browser-local progress without an identity provider or API.
 
 ## Smoke tests
 
