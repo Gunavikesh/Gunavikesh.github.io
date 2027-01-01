@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 export default function PythonLab({ labs = [], done = {}, onToggle }) {
   const [selectedId, setSelectedId] = useState(labs[0]?.id ?? 0)
@@ -6,6 +6,8 @@ export default function PythonLab({ labs = [], done = {}, onToggle }) {
   const [status, setStatus] = useState('idle')
   const [output, setOutput] = useState('')
   const [showSolution, setShowSolution] = useState(false)
+  const workerRef = useRef(null)
+  useEffect(() => () => workerRef.current?.terminate(), [])
   const selected = labs.find(lab => lab.id === selectedId) || labs[0]
   const categories = useMemo(() => [...new Set(labs.map(lab => lab.tag))], [labs])
   const [category, setCategory] = useState('all')
@@ -29,15 +31,18 @@ export default function PythonLab({ labs = [], done = {}, onToggle }) {
     if (!selected) return
     setStatus('loading')
     setOutput('Starting Python runtime…')
+    workerRef.current?.terminate()
     let worker
     let timeout
     try {
       worker = new Worker(import.meta.env.BASE_URL + 'runner.js')
+      workerRef.current = worker
       timeout = window.setTimeout(() => {
         worker.terminate()
+        workerRef.current = null
         setStatus('error')
-        setOutput('Execution stopped after 15 seconds. Check for an infinite loop or reduce the input size.')
-      }, 15000)
+        setOutput('Execution stopped after 45 seconds. Check for an infinite loop or reduce the input size.')
+      }, 45000)
       worker.onmessage = event => {
         const data = event.data || {}
         if (data.start) {
@@ -46,6 +51,7 @@ export default function PythonLab({ labs = [], done = {}, onToggle }) {
         }
         window.clearTimeout(timeout)
         worker.terminate()
+        workerRef.current = null
         if (data.ok) {
           setStatus('passed')
           setOutput(data.message || 'All tests passed.')
@@ -65,6 +71,7 @@ export default function PythonLab({ labs = [], done = {}, onToggle }) {
     } catch (error) {
       if (timeout) window.clearTimeout(timeout)
       worker?.terminate()
+      workerRef.current = null
       setStatus('error')
       setOutput(error.message || 'Unable to start the Python worker.')
     }
