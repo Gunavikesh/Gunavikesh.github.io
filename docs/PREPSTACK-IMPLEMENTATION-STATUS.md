@@ -2,7 +2,7 @@
 
 **Working branch:** `prepstack/phase-2-to-7-engineering-academy`  
 **Pull request:** [#17 — PrepStack secure API, enriched curriculum and learning studio](https://github.com/Gunavikesh/Gunavikesh.github.io/pull/17)  
-**Status:** Draft; changes are not merged or deployed to the public site.
+**Status:** Implementation branch; changes are not merged or deployed to the public site. Keycloak deployment is now packaged and validated in CI; production hostname, secrets, and hosting still require environment-owner setup.
 
 ## Phase summary
 
@@ -12,9 +12,9 @@
 | 2. Curriculum schema | Implemented baseline | Legacy-compatible schema contract, migration guidance and coverage report |
 | 3. Lesson depth | First complete mapping pass | 255/255 lessons map to the curated topic-guide set; existing source content and IDs retained |
 | 4. React learning experience | Implemented first feature set | Mock Interview Studio, algorithm visualizer, responsive learning components and progress calculation fix |
-| 5. Backend hardening | Implemented; provider configuration pending | Verified JWT validation, OIDC PKCE client, API v1 routes, Alembic migration and tenant-isolation tests |
+| 5. Backend hardening | Implemented | Verified JWT validation, OIDC PKCE client, API v1 routes, Alembic migration and tenant-isolation tests; Keycloak realm and audience contract added |
 | 6. Interactive learning | Implemented first feature set | 100 Python/SQL coding exercises run in a Pyodide Web Worker; sorting visualizer; mock interview rubric |
-| 7. Release and operations | CI verified; production release pending | Frontend/backend CI, Render blueprint, deployment/security runbook and smoke-test checklist |
+| 7. Release and operations | CI verified; external deployment pending | Frontend/backend/Keycloak CI, self-hosted Keycloak + PostgreSQL Compose stack, Render blueprint, deployment/security runbook and smoke-test checklist |
 
 ## Latest verified baseline
 
