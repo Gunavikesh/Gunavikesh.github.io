@@ -94,6 +94,8 @@ def current_user(authorization: str | None = Header(default=None, alias="Authori
     jwks_url = os.getenv("JWT_JWKS_URL")
     secret = os.getenv("JWT_HS256_SECRET")
     algorithms = ["HS256"] if secret else ["RS256", "ES256"]
+    if not issuer or not audience or not (secret or jwks_url):
+        raise HTTPException(status_code=503, detail="Authentication provider is not configured")
     try:
         if secret:
             claims = jwt.decode(token, secret, algorithms=algorithms, issuer=issuer, audience=audience,
