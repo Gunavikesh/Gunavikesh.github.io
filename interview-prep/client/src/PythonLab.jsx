@@ -63,6 +63,7 @@ export default function PythonLab({ labs = [], done = {}, onToggle }) {
       worker.onerror = event => {
         window.clearTimeout(timeout)
         worker.terminate()
+        workerRef.current = null
         setStatus('error')
         setOutput(event.message || 'The Python worker failed to start.')
       }
