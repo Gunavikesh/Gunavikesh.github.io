@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "interview-prep/**"
+      - "keycloak/**"
       - ".github/workflows/validate-prepstack.yml"
   push:
     branches: [main]
