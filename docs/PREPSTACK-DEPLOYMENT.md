@@ -4,9 +4,10 @@
 
 The GitHub Pages workflow builds the React client from `interview-prep/client` and publishes its `dist` output at `/interview-prep/`.
 
-Configure repository secret:
+Configure repository build variables/secrets:
 
 - `PREPSTACK_API_URL`: base URL of the deployed PrepStack API. Leave unset to run fully in browser-local mode.
+- `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`, `VITE_OIDC_REDIRECT_URI`, `VITE_OIDC_SCOPE` and optional `VITE_OIDC_AUDIENCE`: public OIDC client settings. The client ID is not a secret; never add a client secret to Vite variables.
 
 The browser stores learning progress and notes locally regardless of API availability. Cloud synchronization is enabled only when an access token is supplied.
 
@@ -43,9 +44,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 The API does not accept `X-User-Id` as identity. It derives the workspace owner from the verified JWT `sub` claim and checks signature, expiry, issuer and audience.
 
-The current React connection control accepts a short-lived access token issued by the configured identity provider and keeps it in sessionStorage for the current browser tab. The application does not yet include a provider-specific hosted-login redirect or callback; configure an OIDC client flow before presenting this as a complete end-user sign-in experience. Never paste a long-lived refresh token or client secret into the page.
-
-To complete hosted sign-in, choose an OIDC provider, register the GitHub Pages origin and callback URL, and integrate its Authorization Code + PKCE browser SDK. The provider must issue access tokens with the configured API audience and a stable subject claim. Use short token lifetimes and provider-managed refresh handling.
+The React client now supports the standard OIDC Authorization Code + PKCE redirect/callback flow through `oidc-client-ts`. Configure `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`, `VITE_OIDC_REDIRECT_URI`, `VITE_OIDC_SCOPE` and, when required by the provider, `VITE_OIDC_AUDIENCE` in the GitHub Pages build environment. Register the exact redirect URI with the identity provider. The access token is held in session storage for the browser tab; automatic silent renewal is intentionally disabled, so an expired session requires a new sign-in. If OIDC is not configured, a manual short-lived bearer-token connection control remains available for testing. Never put a client secret or long-lived refresh token in the frontend.
 
 ## Smoke tests
 
