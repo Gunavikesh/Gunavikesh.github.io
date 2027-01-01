@@ -32,6 +32,11 @@ jobs:
         working-directory: interview-prep/client
         env:
           VITE_API_URL: ${{ secrets.PREPSTACK_API_URL }}
+          VITE_OIDC_AUTHORITY: ${{ vars.PREPSTACK_OIDC_AUTHORITY }}
+          VITE_OIDC_CLIENT_ID: ${{ vars.PREPSTACK_OIDC_CLIENT_ID }}
+          VITE_OIDC_REDIRECT_URI: ${{ vars.PREPSTACK_OIDC_REDIRECT_URI }}
+          VITE_OIDC_SCOPE: ${{ vars.PREPSTACK_OIDC_SCOPE }}
+          VITE_OIDC_AUDIENCE: ${{ vars.PREPSTACK_OIDC_AUDIENCE }}
         run: |
           npm install
           npm run build
