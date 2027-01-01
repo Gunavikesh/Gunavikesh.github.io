@@ -79,6 +79,8 @@ const markdown = [
   '## Curated lesson guide coverage', '',
   '| Track | Lessons | Curated guides | Coverage |', '|---|---:|---:|---:|',
   ...byTrack.map(x => `| ${x.track} | ${x.lessons} | ${x.curatedGuides} | ${x.coveragePercent}% |`), '',
+  '## Uncovered lessons (first 60)', '',
+  ...report.uncoveredLessons.map(x => `- [${x.track}] ${x.id}: ${x.name}`), '',
   '## Integrity', '',
   ...Object.entries(report.integrity).map(([key,value]) => `- ${key}: ${value}`), '',
   `## Errors (${errors.length})`, '', ...(errors.length ? errors.map(x=>`- ${x}`) : ['- None']), '',
