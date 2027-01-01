@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import ReferencePages from './ReferencePages.jsx'
 import { getLessonContent } from './lessonContent.js'
+import MockInterview from './MockInterview.jsx'
 
 const API = import.meta.env.VITE_API_URL || ''
 const ACCESS_TOKEN_KEY = 'prepstack.access_token'
@@ -9,8 +10,8 @@ const initialLocal = () => {
   try { return JSON.parse(localStorage.getItem(localKey) || '{"done":{},"notes":{}}') }
   catch { return { done: {}, notes: {} } }
 }
-const iconMap = { Dashboard:'⌂', Curriculum:'▦', 'Code lab':'⌘', Questions:'？', 'Study plan':'▤', Progress:'◷', Roadmap:'⌖', 'Python core lab':'Py', Complexity:'ƒ', 'All-in-one library':'▤', 'Classic workspace':'◫' }
-const workspacePages = ['Dashboard', 'Curriculum', 'Code lab', 'Questions', 'Study plan', 'Progress']
+const iconMap = { Dashboard:'⌂', Curriculum:'▦', 'Code lab':'⌘', Questions:'？', 'Study plan':'▤', Progress:'◷', Roadmap:'⌖', 'Python core lab':'Py', Complexity:'ƒ', 'All-in-one library':'▤', 'Classic workspace':'◫', 'Mock interview':'◎' }
+const workspacePages = ['Dashboard', 'Curriculum', 'Code lab', 'Questions', 'Mock interview', 'Study plan', 'Progress']
 const referencePages = ['Roadmap', 'Python core lab', 'Complexity', 'All-in-one library', 'Classic workspace']
 
 export default function App({ curriculum }) {
@@ -144,6 +145,8 @@ export default function App({ curriculum }) {
       {tab === 'Code lab' && <section className="page-content"><PageIntro eyebrow="PRACTICE BY BUILDING" title="Coding challenge library" text="Work through the original PrepStack exercises, from fundamentals to production scenarios." /><div className="exercise-grid">{labs.map(lab => <article className="exercise-card" key={lab.id}><div className="exercise-meta"><span>{lab.tag}</span><span>{['Easy','Medium','Hard'][lab.l] || 'Challenge'}</span></div><h3>{lab.name}</h3><p>{lab.task}</p><pre>{lab.starter}</pre><div className="exercise-actions"><button className="text-button" onClick={() => navigator.clipboard?.writeText(lab.code)}>Copy reference solution ↗</button><button className="text-button" onClick={() => toggleDone('c' + lab.id)}>{state.done['c' + lab.id] ? '✓ Completed' : 'Mark complete'}</button></div></article>)}</div></section>}
 
       {tab === 'Questions' && <section className="page-content"><PageIntro eyebrow="INTERVIEW READINESS" title="Question bank" text="Review the full question bank and scenario-based explanations." /><div className="question-list">{questions.map((q,i) => <details className="question-card" key={q.id ?? i}><summary><span>Q{i + 1}</span>{q.q}</summary><p>{q.a}</p><button className="text-button" onClick={() => toggleDone('q' + q.id)}>{state.done['q' + q.id] ? '✓ Reviewed' : 'Mark as reviewed'}</button></details>)}</div></section>}
+
+      {tab === 'Mock interview' && <MockInterview questions={questions} days={days} topics={topics} reviewed={state.done} onReviewed={toggleDone} />}
 
       {tab === 'Study plan' && <section className="page-content"><PageIntro eyebrow="A STRUCTURED ROUTINE" title="30-day study plan" text="The original day-by-day schedule, with its topics, descriptions and checkpoints." /><div className="day-grid">{days.map((day,i) => <article className="day-card" key={i}><span>DAY {i + 1} · {topics[day.t]?.[0]}</span><h3>{day.name}</h3><p>{day.desc}</p><div className="day-questions">{day.qs?.length || 0} questions</div></article>)}</div></section>}
 
