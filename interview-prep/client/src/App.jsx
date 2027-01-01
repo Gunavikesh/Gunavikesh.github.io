@@ -10,6 +10,7 @@ const API = import.meta.env.VITE_API_URL || ''
 const ACCESS_TOKEN_KEY = 'prepstack.access_token'
 const OIDC_AUTHORITY = import.meta.env.VITE_OIDC_AUTHORITY || ''
 const OIDC_CLIENT_ID = import.meta.env.VITE_OIDC_CLIENT_ID || ''
+const OIDC_AUDIENCE = import.meta.env.VITE_OIDC_AUDIENCE || ''
 const OIDC_REDIRECT_URI = import.meta.env.VITE_OIDC_REDIRECT_URI || new URL(import.meta.env.BASE_URL, window.location.origin).toString()
 const oidcManager = OIDC_AUTHORITY && OIDC_CLIENT_ID ? new UserManager({
   authority: OIDC_AUTHORITY,
@@ -18,6 +19,7 @@ const oidcManager = OIDC_AUTHORITY && OIDC_CLIENT_ID ? new UserManager({
   post_logout_redirect_uri: OIDC_REDIRECT_URI,
   response_type: 'code',
   scope: import.meta.env.VITE_OIDC_SCOPE || 'openid profile email',
+  extraQueryParams: OIDC_AUDIENCE ? { audience: OIDC_AUDIENCE } : undefined,
   userStore: new WebStorageStateStore({ store: window.sessionStorage }),
   stateStore: new WebStorageStateStore({ store: window.sessionStorage }),
   automaticSilentRenew: false,
