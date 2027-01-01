@@ -52,6 +52,7 @@ questions.forEach((question, index) => {
   if (!question.q?.trim() || !question.a?.trim()) warnings.push(`Question ${question.id} has an empty prompt or answer.`)
 })
 
+const guideTemplates = new Set(lessons.map(lesson => getLessonContent(lesson, topics[days[lesson.d]?.t]?.[0] || '')).filter(Boolean))
 const covered = lessons.filter(lesson => getLessonContent(lesson, topics[days[lesson.d]?.t]?.[0] || '')).length
 const byTrack = topics.map((topic, topicIndex) => {
   const items = lessons.filter(lesson => days[lesson.d]?.t === topicIndex)
@@ -64,7 +65,7 @@ const report = {
   generatedAt: new Date().toISOString(),
   counts: { topics: topics.length, studyDays: days.length, lessons: lessons.length,
     interviewQuestions: questions.length, labs: labs.length,
-    curatedLessonGuides: covered, legacyFallbackLessons: lessons.length - covered },
+    curatedLessonGuides: covered, uniqueGuideTemplates: guideTemplates.size, legacyFallbackLessons: lessons.length - covered },
   integrity: { uniqueLessonIds: new Set(lessonIds).size, uniqueQuestionIds: new Set(questionIds).size,
     lessonsWithValidDay: lessons.filter(x => Number.isInteger(x.d) && !!days[x.d]).length,
     daysWithValidTopic: days.filter(x => Number.isInteger(x.t) && !!topics[x.t]).length },
