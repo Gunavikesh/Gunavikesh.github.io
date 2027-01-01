@@ -15,14 +15,14 @@ const [courseSource, lessonSource, labSource] = await Promise.all([
 ])
 let curriculum
 try {
-  const source = [courseSource, lessonSource, ';JSON.stringify({ topics, days, questions, lessons })'].join('\n')
+  const source = [courseSource, lessonSource, labSource, ';JSON.stringify({ topics, days, questions, lessons, labs })'].join('\n')
   curriculum = JSON.parse(vm.runInNewContext(source, { console }, { timeout: 5000 }))
 } catch (error) {
   console.error('Unable to load curriculum sources:', error.message)
   process.exit(1)
 }
 
-const { topics, days, questions, lessons } = curriculum
+const { topics, days, questions, lessons, labs } = curriculum
 const errors = []
 const warnings = []
 const duplicates = values => [...new Set(values.filter((value, i) => values.indexOf(value) !== i))]
@@ -68,7 +68,7 @@ const report = {
   integrity: { uniqueLessonIds: new Set(lessonIds).size, uniqueQuestionIds: new Set(questionIds).size,
     lessonsWithValidDay: lessons.filter(x => Number.isInteger(x.d) && !!days[x.d]).length,
     daysWithValidTopic: days.filter(x => Number.isInteger(x.t) && !!topics[x.t]).length },
-  byTrack, errors, warnings
+  byTrack, uncoveredLessons: lessons.filter(lesson => !getLessonContent(lesson, topics[days[lesson.d]?.t]?.[0] || '')).slice(0, 60).map(lesson => ({ id: lesson.id, name: lesson.name, track: topics[days[lesson.d]?.t]?.[0] || 'Unknown' })), errors, warnings
 }
 const markdown = [
   '# PrepStack curriculum quality report', '',
