@@ -49,8 +49,9 @@ export default function App({ curriculum }) {
       .finally(() => setLoading(false))
   }, [accessToken])
 
-  const completed = Object.keys(state.done).filter(k => state.done[k]).length
-  const totalActivities = lessons.length + labs.length + questions.length
+  const activityIds = useMemo(() => [...lessons.map(x => 'l' + x.id), ...labs.map(x => 'c' + x.id), ...questions.map(x => 'q' + x.id)], [lessons, labs, questions])
+  const completed = activityIds.filter(id => state.done[id]).length
+  const totalActivities = activityIds.length
   const percent = totalActivities ? Math.round(completed / totalActivities * 100) : 0
   const filteredLessons = useMemo(() => lessons.filter(item => {
     const topic = days[item.d]?.t ?? 0
