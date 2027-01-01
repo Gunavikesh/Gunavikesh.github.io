@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import ReferencePages from './ReferencePages.jsx'
+import { getLessonContent } from './lessonContent.js'
 
 const API = import.meta.env.VITE_API_URL || ''
 const ACCESS_TOKEN_KEY = 'prepstack.access_token'
@@ -187,7 +188,7 @@ function LessonView({ lesson, lessons, days, topics, done, onToggle, note, onNot
   const topicIndex = days[lesson.d]?.t ?? 0
   const topic = topics[topicIndex] || ['Engineering', 'Reference guide', '']
   const related = lessons.filter(item => item.id !== lesson.id && (days[item.d]?.t ?? 0) === topicIndex)
-  const sections = buildLessonSections(lesson, topic[0])
+  const sections = getLessonContent(lesson, topic[0]) || buildLessonSections(lesson, topic[0])
   const toc = ['Overview', 'How it works', 'Core concepts', 'Practical example', 'Project application', 'Pitfalls', 'Interview preparation']
   return <div className="lesson-knowledge">
     <div className="knowledge-toolbar">
