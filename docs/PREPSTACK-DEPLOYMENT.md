@@ -4,10 +4,10 @@
 
 The GitHub Pages workflow builds the React client from `interview-prep/client` and publishes its `dist` output at `/interview-prep/`.
 
-Configure repository build variables/secrets:
+Configure GitHub repository settings (Settings → Secrets and variables → Actions):
 
-- `PREPSTACK_API_URL`: base URL of the deployed PrepStack API. Leave unset to run fully in browser-local mode.
-- `VITE_OIDC_AUTHORITY`, `VITE_OIDC_CLIENT_ID`, `VITE_OIDC_REDIRECT_URI`, `VITE_OIDC_SCOPE` and optional `VITE_OIDC_AUDIENCE`: public OIDC client settings. The client ID is not a secret; never add a client secret to Vite variables.
+- Secret `PREPSTACK_API_URL`: base URL of the deployed PrepStack API. Leave unset to run fully in browser-local mode.
+- Variables `PREPSTACK_OIDC_AUTHORITY`, `PREPSTACK_OIDC_CLIENT_ID`, `PREPSTACK_OIDC_REDIRECT_URI`, `PREPSTACK_OIDC_SCOPE` and optional `PREPSTACK_OIDC_AUDIENCE`: public OIDC client settings. The deployment workflow maps these to the Vite variables. The client ID is not a secret; never add a client secret to Vite variables.
 
 The browser stores learning progress and notes locally regardless of API availability. Cloud synchronization is enabled only when an access token is supplied.
 
@@ -52,12 +52,12 @@ docker compose --env-file keycloak/.env.keycloak -f keycloak/docker-compose.yml 
 
 For an identity hostname of https://auth.your-domain.example, set the following values.
 
-GitHub Pages build variables:
-- VITE_OIDC_AUTHORITY=https://auth.your-domain.example/realms/prepstack
-- VITE_OIDC_CLIENT_ID=prepstack-web
-- VITE_OIDC_REDIRECT_URI=https://gunavikesh.github.io/interview-prep/
-- VITE_OIDC_SCOPE=openid profile email
-- Leave VITE_OIDC_AUDIENCE empty; the Keycloak realm adds the API audience through its default client scope.
+GitHub repository Actions variables (mapped by the deployment workflow to the Vite build variables):
+- PREPSTACK_OIDC_AUTHORITY=https://auth.your-domain.example/realms/prepstack
+- PREPSTACK_OIDC_CLIENT_ID=prepstack-web
+- PREPSTACK_OIDC_REDIRECT_URI=https://gunavikesh.github.io/interview-prep/
+- PREPSTACK_OIDC_SCOPE=openid profile email
+- Leave PREPSTACK_OIDC_AUDIENCE empty; the Keycloak realm adds the API audience through its default client scope.
 
 API environment:
 - JWT_ISSUER=https://auth.your-domain.example/realms/prepstack
