@@ -2,13 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import ReferencePages from './ReferencePages.jsx'
 
 const API = import.meta.env.VITE_API_URL || ''
-const USER_KEY = 'prepstack.browser-user'
-const getUserId = () => {
-  let id = localStorage.getItem(USER_KEY)
-  if (!id) { id = crypto.randomUUID(); localStorage.setItem(USER_KEY, id) }
-  return id
-}
-const userId = getUserId()
+const ACCESS_TOKEN_KEY = 'prepstack.access_token'
 const localKey = 'prepstack.react.progress.v1'
 const initialLocal = () => {
   try { return JSON.parse(localStorage.getItem(localKey) || '{"done":{},"notes":{}}') }
@@ -27,6 +21,8 @@ export default function App({ curriculum }) {
   const [activeLesson, setActiveLesson] = useState(null)
   const [state, setState] = useState(initialLocal)
   const [apiStatus, setApiStatus] = useState('local')
+  const [accessToken, setAccessToken] = useState(() => sessionStorage.getItem(ACCESS_TOKEN_KEY) || '')
+  const [tokenDraft, setTokenDraft] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -34,9 +30,10 @@ export default function App({ curriculum }) {
   }, [state])
 
   useEffect(() => {
-    if (!API) { setLoading(false); return }
-    const headers = { 'X-User-Id': userId }
-    fetch(API + '/api/workspace', { headers })
+    if (!API || !accessToken) { setLoading(false); setApiStatus('local'); return }
+    sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
+    const headers = { Authorization: 'Bearer ' + accessToken }
+    fetch(API + '/api/v1/workspace', { headers })
       .then(r => { if (!r.ok) throw new Error('API unavailable'); return r.json() })
       .then(data => {
         setState(current => ({
@@ -48,7 +45,7 @@ export default function App({ curriculum }) {
       })
       .catch(() => setApiStatus('local'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [accessToken])
 
   const completed = Object.keys(state.done).filter(k => state.done[k]).length
   const totalActivities = lessons.length + labs.length + questions.length
@@ -62,11 +59,11 @@ export default function App({ curriculum }) {
   async function toggleDone(id) {
     const next = !state.done[id]
     setState(current => ({ ...current, done: { ...current.done, [id]: next } }))
-    if (API) {
+    if (API && accessToken) {
       try {
-        const response = await fetch(API + '/api/progress/' + encodeURIComponent(id), {
+        const response = await fetch(API + '/api/v1/progress/' + encodeURIComponent(id), {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'X-User-Id': userId },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
           body: JSON.stringify({ completed: next })
         })
         if (!response.ok) throw new Error('Sync failed')
@@ -77,11 +74,11 @@ export default function App({ curriculum }) {
 
   async function saveNote(id, content) {
     setState(current => ({ ...current, notes: { ...current.notes, [id]: content } }))
-    if (API) {
+    if (API && accessToken) {
       try {
-        await fetch(API + '/api/notes/' + encodeURIComponent(id), {
+        await fetch(API + '/api/v1/notes/' + encodeURIComponent(id), {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json', 'X-User-Id': userId },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
           body: JSON.stringify({ content })
         })
       } catch { setApiStatus('local') }
@@ -113,7 +110,7 @@ export default function App({ curriculum }) {
     </aside>
 
     <main className="main-area" id="top">
-      <header className="topbar"><div><span className="breadcrumb">LEARNING WORKSPACE</span><h1>{activeLesson ? activeLesson.name : tab}</h1></div><div className="top-actions"><span className="sync-label">{loading ? 'Connecting…' : apiStatus === 'connected' ? 'Synced' : 'Offline mode'}</span><div className="avatar">G</div></div></header>
+      <header className="topbar"><div><span className="breadcrumb">LEARNING WORKSPACE</span><h1>{activeLesson ? activeLesson.name : tab}</h1></div><div className="top-actions"><span className="sync-label">{loading ? 'Connecting…' : apiStatus === 'connected' ? 'Cloud sync' : API ? 'Local only · sign-in required' : 'Offline mode'}</span>{API && <div className="token-connect"><input aria-label="Identity provider access token" type="password" value={tokenDraft} onChange={e=>setTokenDraft(e.target.value)} placeholder={accessToken ? 'Access token connected' : 'Paste access token'} /><button className="text-button" onClick={()=>{setAccessToken(tokenDraft.trim());setTokenDraft('')}} disabled={!tokenDraft.trim()}>Connect</button>{accessToken && <button className="text-button" onClick={()=>{sessionStorage.removeItem(ACCESS_TOKEN_KEY);setAccessToken('');setApiStatus('local')}}>Disconnect</button>}</div>}<div className="avatar">G</div></div></header>
       {tab === 'Dashboard' && <section className="page-content">
         <div className="welcome-panel"><div><span className="eyebrow">YOUR ENGINEERING GROWTH PLAN</span><h2>Build skills. Ship with confidence.</h2><p>A structured path from Python fundamentals to production-grade backend engineering.</p><button className="button light" onClick={() => setTab('Curriculum')}>Explore curriculum <b>↗</b></button></div><div className="welcome-orbit"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core">PS</div><span className="orbit-tag tag-a">PYTHON</span><span className="orbit-tag tag-b">CLOUD</span><span className="orbit-tag tag-c">SYSTEMS</span></div></div>
         <div className="stat-grid">
