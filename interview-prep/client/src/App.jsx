@@ -47,6 +47,13 @@ export default function App({ curriculum }) {
   const [tokenDraft, setTokenDraft] = useState('')
   const [loading, setLoading] = useState(true)
 
+  function expireSession() {
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY)
+    if (oidcManager) oidcManager.removeUser().catch(() => {})
+    setAccessToken('')
+    setApiStatus('local')
+  }
+
   useEffect(() => {
     localStorage.setItem(localKey, JSON.stringify(state))
   }, [state])
@@ -72,7 +79,7 @@ export default function App({ curriculum }) {
     sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken)
     const headers = { Authorization: 'Bearer ' + accessToken }
     fetch(API + '/api/v1/workspace', { headers })
-      .then(r => { if (!r.ok) throw new Error('API unavailable'); return r.json() })
+      .then(r => { if (r.status === 401) { expireSession(); throw new Error('Session expired') }; if (!r.ok) throw new Error('API unavailable'); return r.json() })
       .then(data => {
         setState(current => ({
           ...current,
@@ -105,6 +112,7 @@ export default function App({ curriculum }) {
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
           body: JSON.stringify({ completed: next })
         })
+        if (response.status === 401) expireSession()
         if (!response.ok) throw new Error('Sync failed')
         setApiStatus('connected')
       } catch { setApiStatus('local') }
@@ -115,11 +123,13 @@ export default function App({ curriculum }) {
     setState(current => ({ ...current, notes: { ...current.notes, [id]: content } }))
     if (API && accessToken) {
       try {
-        await fetch(API + '/api/v1/notes/' + encodeURIComponent(id), {
+        const response = await fetch(API + '/api/v1/notes/' + encodeURIComponent(id), {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + accessToken },
           body: JSON.stringify({ content })
         })
+        if (response.status === 401) expireSession()
+        if (!response.ok) throw new Error('Note sync failed')
       } catch { setApiStatus('local') }
     }
   }
