@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "copy:curriculum": "node scripts/copy-curriculum.mjs",
+    "validate:curriculum": "node scripts/validate-curriculum.mjs",
     "predev": "npm run copy:curriculum",
     "dev": "vite --host 0.0.0.0",
     "prebuild": "npm run copy:curriculum",
